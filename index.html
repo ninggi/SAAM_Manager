@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사암증권 배당주 매니저</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --text: #0f172a;
+      --sub: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #be123c;
+      --danger-bg: #fff1f2;
+      --chip-bg: #f1f5f9;
+      --day-bg: #ede9fe;
+      --day-text: #5b21b6;
+      --day-border: #c4b5fd;
+      --focus-ring: #2563eb;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    a, button, input, select, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+    .app-header { position: sticky; top: 0; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+    .header-inner { max-width: 1280px; margin: 0 auto; padding: 12px clamp(14px, 3vw, 32px); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #1d4ed8, #0f172a); color: #fff; font-weight: 800; font-size: 1rem; display: grid; place-items: center; flex-shrink: 0; }
+    .brand-title { margin: 0; font-size: clamp(1.05rem, 1.4vw, 1.25rem); font-weight: 800; letter-spacing: -0.025em; white-space: nowrap; }
+
+    .nav { display: flex; justify-content: center; gap: 6px; }
+    .nav button { border: 1px solid transparent; background: transparent; padding: 9px 14px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; color: var(--sub); cursor: pointer; white-space: nowrap; }
+    .nav button:hover { background: var(--chip-bg); color: var(--text); }
+    .nav button.active { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .header-cta { display: flex; align-items: center; gap: 8px; }
+
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 20px clamp(14px, 3vw, 32px) 96px; }
+    .breadcrumb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .breadcrumb { font-size: 0.9rem; color: var(--sub); display: flex; align-items: center; gap: 6px; }
+    .breadcrumb strong { color: var(--text); }
+    .measure { max-width: 58ch; margin: 0; font-size: 0.9rem; color: var(--sub); }
+
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(18px, 2.5vw, 26px); margin-bottom: 16px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04); }
+    .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; flex-wrap: wrap; }
+    .panel-title h2 { margin: 0; font-size: clamp(1.15rem, 1.6vw, 1.38rem); letter-spacing: -0.025em; }
+
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+    .span-12 { grid-column: span 12; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+    .span-3 { grid-column: span 3; }
+
+    .summary-card { padding: 15px 18px; border-radius: var(--radius-md); background: var(--surface-subtle); border: 1px solid var(--line); }
+    .summary-label { font-size: 0.85rem; color: var(--sub); font-weight: 700; }
+    .summary-value { font-size: 1.5rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .summary-value.warn { color: var(--warn); }
+    .summary-value.ok { color: var(--ok); }
+
+    .item-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-top: 12px; background: #fff; }
+    .item-card.met { border-color: #86efac; background: #f7fef9; }
+    .item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .item-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-name { font-size: 1.125rem; font-weight: 800; word-break: keep-all; }
+
+    .holding-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+    .holding-pill.owned { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .holding-pill.unowned { background: var(--chip-bg); color: var(--sub); border: 1px solid var(--line); }
+    .game-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .cap-remain-inline { font-size: 0.92rem; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 2px 9px; border-radius: 999px; }
+
+    .holding-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .holding-big { font-size: 1.38rem; font-weight: 800; }
+    .item-card.met .holding-big { color: var(--ok); }
+    .holding-note { font-size: 0.875rem; color: var(--sub); }
+
+    .tranche-box { margin-top: 10px; padding: 12px 14px; border-radius: 11px; background: #f9fafb; border: 1px solid #eef1f4; }
+    .tranche-box.met { background: var(--ok-soft); border-color: #86efac; }
+    .tranche-box.extra { background: #f4f8ff; border-color: #dbeafe; }
+    .tranche-box.extra.met { background: var(--ok-soft); border-color: #86efac; }
+    .tranche-box.auto { background: #f8fafc; border-color: #cbd5e1; }
+    .tranche-box.auto.met { background: var(--ok-soft); border-color: #86efac; }
+    .tranche-label { font-size: 0.875rem; font-weight: 800; color: #374151; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tranche-box.met .tranche-label, .tranche-box.extra.met .tranche-label, .tranche-box.auto.met .tranche-label { color: var(--ok); }
+    .tranche-box.extra .tranche-label { color: var(--primary); }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 8px; background: var(--chip-bg); color: #1f2937; font-size: 0.875rem; font-weight: 600; }
+    .chip.auto { background: #e2e8f0; color: #334155; }
+    .chip.alias { background: #eef2ff; color: #3730a3; font-size: 0.82rem; }
+    .chip.day { background: var(--day-bg); color: var(--day-text); border: 1px solid var(--day-border); font-weight: 700; }
+    .chip.day-none { background: #f3f4f6; color: #4b5563; }
+
+    .shortcut-link { display: inline-flex; align-items: center; padding: 7px 12px; border-radius: var(--radius-sm); background: var(--primary-soft); color: var(--primary); font-size: 0.9rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .status-badge { display: inline-block; margin-top: 8px; padding: 6px 10px; border-radius: 8px; font-size: 0.875rem; font-weight: 700; }
+    .status-warn { background: var(--warn-soft); color: var(--warn); }
+    .cap-remain { margin-top: 8px; font-size: 0.9rem; font-weight: 700; color: var(--primary); }
+
+    .field label { display: block; font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    input, select, textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; }
+    textarea { min-height: 104px; resize: vertical; }
+    input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger); background: #fff8f9; }
+    .field-error { margin-top: 6px; font-size: 0.875rem; font-weight: 600; color: var(--danger); }
+
+    .day-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+    .day-btn { min-width: 46px; min-height: 40px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line-strong); background: #fff; color: var(--sub); font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .day-btn.active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+    .day-btn.none-btn.active { background: #475569; border-color: #475569; color: #fff; }
+
+    .extra-card { margin-top: 16px; padding: 16px; border-radius: 14px; border: 1px solid #cfe0ff; background: #f8fbff; }
+    .alias-card { margin-top: 16px; padding: 16px; border-radius: 14px; border: 1px solid #dce2ff; background: #f9faff; }
+    .alias-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .extra-item { margin-top: 10px; padding: 14px; border-radius: 12px; background: #fff; border: 1px solid #dbeafe; }
+    .extra-item-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 0.92rem; font-weight: 800; color: var(--primary); }
+    .cond-filter-box { margin-top: 12px; margin-bottom: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-subtle); }
+
+    .my-search-row, .edit-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin-top: 14px; }
+    .edit-search-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .my-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .my-sort { width: 220px; max-width: 100%; }
+
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 0.875rem; color: var(--sub); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--surface-subtle); border: 1px solid var(--line); font-weight: 600; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .legend-dot.owned { background: #10b981; }
+    .legend-dot.div { background: #7c3aed; }
+    .cal-month-nav { display: flex; align-items: center; gap: 8px; }
+    .cal-month-title { font-size: 1.125rem; font-weight: 800; min-width: 128px; text-align: center; }
+    .cal-scroll { width: 100%; overflow-x: auto; }
+    .cal-board { min-width: 680px; }
+    .cal-dow-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+    .cal-dow { text-align: center; font-size: 0.85rem; font-weight: 800; color: var(--sub); padding: 6px 0; }
+    .cal-dow.sun { color: #dc2626; }
+    .cal-dow.sat { color: #2563eb; }
+    .cal-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .cal-cell { border: 1px solid var(--line); border-radius: 12px; background: #fff; height: 156px; padding: 8px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+    .cal-cell.outside { background: var(--surface-subtle); opacity: 0.58; }
+    .cal-cell.today { border-color: var(--primary); background: #f0f6ff; box-shadow: 0 0 0 1px rgba(29, 78, 216, 0.25); }
+    .cal-cell-num { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; font-size: 0.875rem; font-weight: 800; margin-bottom: 2px; }
+    .cal-cell.sun .cal-cell-num span:first-child { color: #dc2626; }
+    .cal-cell.sat .cal-cell-num span:first-child { color: #2563eb; }
+    .cal-today-tag { font-size: 0.72rem; padding: 1px 6px; border-radius: 999px; background: var(--primary); color: #fff; }
+    .cal-chip-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; padding-right: 2px; overscroll-behavior: contain; scrollbar-gutter: stable; }
+    .cal-chip-list::-webkit-scrollbar { width: 5px; }
+    .cal-chip-list::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; }
+    .cal-chip { display: block; width: 100%; flex-shrink: 0; border-radius: 7px; padding: 5px 7px; font-size: 0.78rem; line-height: 1.25; border: 1px solid #ddd6fe; background: #f5f3ff; color: #5b21b6; font-weight: 700; cursor: pointer; text-align: left; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-chip.owned { background: var(--ok-soft); border-color: #86efac; color: #065f46; }
+
+    .cal-undated { margin-top: 16px; padding: 14px; border-radius: 14px; border: 1px dashed var(--line-strong); background: var(--surface-subtle); }
+    .cal-undated-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+    .cal-undated-card { display: block; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; text-decoration: none; }
+    .cal-undated-card.owned { border-color: #86efac; background: #f6fef9; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button.btn { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.btn-xs { min-height: 34px; padding: 5px 10px; font-size: 0.82rem; border-radius: 8px; }
+    button.btn-sm { min-height: 38px; padding: 6px 12px; font-size: 0.875rem; border-radius: 9px; }
+    button.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    button.btn-danger { background: var(--danger-bg); border-color: #fecdd3; color: var(--danger); }
+
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill { min-height: 38px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--sub); font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+    .pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .edit-list { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .edit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; background: #fafbfc; flex-wrap: wrap; }
+    .edit-row.active-edit { border-color: var(--primary); background: var(--primary-soft); }
+    .admin-row-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .app-footer { max-width: 1280px; margin: 0 auto 36px; padding: 0 clamp(14px, 3vw, 32px); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.82rem; color: var(--sub); }
+    .footer-admin-link { border: none; background: transparent; color: #64748b; font-size: 0.8rem; text-decoration: underline; cursor: pointer; padding: 2px 4px; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.5); display: grid; place-items: center; padding: 16px; }
+    .modal-card { width: 100%; max-width: 410px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px; box-shadow: 0 24px 50px rgba(15, 23, 42, 0.24); }
+    .modal-card h2 { margin: 0 0 6px; font-size: 1.18rem; }
+
+    .preview-box { background: #f9fafb; border: 1px dashed var(--line-strong); border-radius: 12px; padding: 14px; margin-top: 14px; }
+    .preview-label { font-size: 0.875rem; font-weight: 700; color: var(--sub); margin-bottom: 8px; }
+    .empty-state { text-align: center; color: var(--sub); padding: 32px 16px; border: 1px dashed var(--line-strong); border-radius: 14px; margin-top: 12px; background: #fafbfc; }
+    .empty-state p { margin: 0 0 12px; font-size: 0.95rem; }
+    .hint { font-size: 0.875rem; color: var(--sub); margin-top: 6px; }
+
+    .skeleton-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 12px; background: #fff; }
+    .skeleton-line { height: 16px; border-radius: 8px; background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; margin-bottom: 10px; }
+    .skeleton-line.short { width: 42%; }
+    .skeleton-line.mid { width: 70%; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 0.9rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 99; max-width: calc(100vw - 28px); text-align: center; }
+    .toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 1023px) {
+      .header-inner { grid-template-columns: auto 1fr auto; gap: 10px; }
+      .nav button { padding: 8px 10px; font-size: 0.9rem; }
+      .span-4, .span-6, .span-3 { grid-column: span 6; }
+    }
+    @media (max-width: 767px) {
+      .header-inner { grid-template-columns: 1fr auto; }
+      .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(255, 255, 255, 0.98); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      .nav button { padding: 10px 4px; font-size: 0.85rem; }
+      .cal-cell { height: 132px; }
+      .span-12, .span-6, .span-4, .span-3 { grid-column: span 12; }
+      .my-search-row, .edit-search-row { grid-template-columns: 1fr; }
+      .my-sort { width: 100%; }
+      .alias-row { flex-direction: column; align-items: stretch; }
+      .toast { bottom: 78px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">사</div>
+        <h1 class="brand-title">사암증권 배당주 매니저</h1>
+      </div>
+      <nav class="nav" aria-label="주요 메뉴">
+        <button id="btn-my" class="active" onclick="App.switchTab('my')">내 주식</button>
+        <button id="btn-explore" onclick="App.switchTab('explore')">탐색</button>
+        <button id="btn-calendar" onclick="App.switchTab('calendar')">달력</button>
+        <button id="btn-register" onclick="App.switchTab('register')">등록</button>
+      </nav>
+      <div class="header-cta">
+        <button class="btn btn-sm" type="button" onclick="App.reloadStocks()">새로고침</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb-bar">
+      <div class="breadcrumb" id="breadcrumb">사암증권 &gt; <strong>내 주식</strong></div>
+      <p class="measure">보유 수량은 브라우저에 저장되고, 배당 기준·요일·이격/의상은 공유 시트와 자동 동기화됩니다.</p>
+    </div>
+
+    <section id="tab-my" class="panel"></section>
+    <section id="tab-explore" class="panel hidden"></section>
+    <section id="tab-calendar" class="panel hidden"></section>
+    <section id="tab-register" class="panel hidden">
+      <div class="panel-title">
+        <h2 id="regTitle">종목 등록</h2>
+        <button class="btn btn-sm" type="button" onclick="App.resetRegisterForm()">새 등록 모드</button>
+      </div>
+      <input type="hidden" id="editingStockId" value="" />
+
+      <div class="grid-12">
+        <div class="field span-6">
+          <label for="regName">대표 종목 이름 (필수)</label>
+          <input id="regName" placeholder="예) 372" aria-describedby="regNameErr" />
+          <div id="regNameErr" class="field-error hidden"></div>
+        </div>
+        <div class="field span-6">
+          <label for="regGame">게임 / 섹터 (필수)</label>
+          <select id="regGame" onchange="App.updatePreview()"></select>
+        </div>
+        <div class="field span-6" id="baseLabelWrap">
+          <label for="baseDividendLabel">기본 배당 이름 (선택)</label>
+          <input id="baseDividendLabel" placeholder="예) 기본 배당, 1차 배당" oninput="App.updatePreview()" />
+        </div>
+        <div class="field span-6">
+          <label for="regMode">배당 방식</label>
+          <select id="regMode" onchange="App.toggleModeFields()">
+            <option value="PROPORTIONAL">보유 비례</option>
+            <option value="EQUAL">1인 균등</option>
+            <option value="AUTO">자동배당</option>
+          </select>
+        </div>
+        <div class="field span-6" id="minSharesWrap">
+          <label for="minShares">최소 보유 (주, 비우면 없음)</label>
+          <input id="minShares" type="number" min="0" placeholder="예) 5" />
+        </div>
+        <div class="field span-6" id="capFieldWrap">
+          <label for="calcCap">상한 (주, 비우면 없음)</label>
+          <input id="calcCap" type="number" min="0" placeholder="예) 50" />
+        </div>
+        <div class="field span-6" id="holdingPeriodWrap">
+          <label for="holdingPeriod">보유 기간</label>
+          <select id="holdingPeriod">
+            <option value="NONE">제한 없음</option>
+            <option value="3D">3일 이상 보유</option>
+            <option value="7D">7일 이상 보유</option>
+            <option value="14D">14일 이상 보유</option>
+          </select>
+        </div>
+        <div class="field span-6" id="inactiveDaysWrap">
+          <label for="inactiveDays">미접 제외</label>
+          <select id="inactiveDays">
+            <option value="NONE">없음</option>
+            <option value="3">3일 이상 미접 제외</option>
+            <option value="7">7일 이상 미접 제외</option>
+            <option value="14">14일 이상 미접 제외</option>
+          </select>
+        </div>
+
+        <div class="field span-12" id="baseDaysWrap">
+          <label>배당 요일 (복수 선택 가능 · 선택 안 하면 없음)</label>
+          <div id="baseDayPicker" class="day-picker"></div>
+        </div>
+
+        <div class="field span-12">
+          <label for="regLink">바로가기 링크 (필수 · https://372.ro/숫자)</label>
+          <input id="regLink" type="url" placeholder="예) https://372.ro/60812" aria-describedby="regLinkErr" />
+          <div id="regLinkErr" class="field-error hidden"></div>
+        </div>
+      </div>
+
+      <div class="alias-card">
+        <div class="panel-title" style="margin-bottom:4px;">
+          <h2 style="font-size:1rem; color:#3730a3;">이격/의상 등록</h2>
+          <button class="btn btn-sm btn-primary" type="button" onclick="App.addAliasRow()">+ 이격/의상 추가</button>
+        </div>
+        <div class="hint" style="margin-top:0;">같은 캐릭터의 다른 이름이나 의상 표기(예: 삼로롱, 완장)를 행 단위로 추가하세요.</div>
+        <div id="aliasList"></div>
+      </div>
+
+      <div id="autoNotice" class="hint hidden" style="margin-top:10px; color:#334155; font-weight:700;">
+        자동배당은 보유 중이면 조건 충족으로 처리됩니다.
+      </div>
+
+      <div class="extra-card" id="extraCardWrap">
+        <div class="panel-title" style="margin-bottom:4px;">
+          <h2 style="font-size:1rem; color:#1d4ed8;">추가 배당 기준 (여러 개 가능)</h2>
+          <button class="btn btn-sm btn-primary" type="button" onclick="App.addExtraDividendRow()">+ 배당 기준 추가</button>
+        </div>
+        <div class="hint" style="margin-top:0;">회차별(예: 2차 배당, 특별 배당) 조건을 여러 개 등록할 수 있습니다.</div>
+        <div id="extraDividendList"></div>
+      </div>
+
+      <div class="preview-box">
+        <div class="preview-label">등록될 배지 미리보기</div>
+        <div id="badgePreview"></div>
+      </div>
+
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-primary" id="saveBtn" type="button" onclick="App.saveStock()">등록하기</button>
+        <span id="regQuotaText" class="hint" style="margin:0;"></span>
+        <span id="regStatus" class="hint" style="margin:0;"></span>
+      </div>
+
+      <div class="edit-list">
+        <div class="panel-title" style="margin-bottom:8px;">
+          <h2>수정할 종목 선택</h2>
+        </div>
+        <div class="edit-search-row">
+          <div class="field" style="margin:0;">
+            <label for="editSearch" class="hidden">종목 검색</label>
+            <input
+              id="editSearch"
+              placeholder="예) 372"
+              oncompositionstart="App.state.composing.edit=true"
+              oncompositionend="App.state.composing.edit=false; App.onEditSearch(this.value)"
+              oninput="if(!App.state.composing.edit) App.onEditSearch(this.value)"
+            />
+          </div>
+          <button class="btn btn-sm" type="button" onclick="App.resetEditSearch()">검색 초기화</button>
+        </div>
+        <div id="editStockList"></div>
+      </div>
+    </section>
+
+    <section id="tab-admin" class="panel hidden"></section>
+  </main>
+
+  <footer class="app-footer">
+    <span>사암증권 배당주 매니저 · 공유 시트 동기화 · 신규 등록 일 5개 제한</span>
+    <button class="footer-admin-link" type="button" onclick="App.openAdminGate()">관리자 콘솔</button>
+  </footer>
+
+  <div id="adminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-card">
+      <h2 id="adminModalTitle">관리자 비밀번호</h2>
+      <div class="hint" style="margin-top:0;">배당주 삭제 및 삭제 요청 확인 메뉴에 들어가려면 비밀번호를 입력하세요.</div>
+      <div class="field" style="margin-top:12px;">
+        <label for="adminPwInput" class="hidden">비밀번호</label>
+        <input
+          id="adminPwInput"
+          type="password"
+          autocomplete="off"
+          placeholder="비밀번호 입력"
+          aria-describedby="adminPwErr"
+          onkeydown="if(event.key==='Enter'){ App.verifyAdminPassword(); } else if(event.key==='Escape'){ App.closeAdminGate(); }"
+        />
+        <div id="adminPwErr" class="field-error hidden"></div>
+      </div>
+      <div class="btn-row" style="margin-top:14px; justify-content:flex-end;">
+        <button class="btn btn-sm" id="adminCancelBtn" type="button" onclick="App.closeAdminGate()">취소</button>
+        <button class="btn btn-sm btn-primary" id="adminVerifyBtn" type="button" onclick="App.verifyAdminPassword()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="deleteReqModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteReqTitle">
+    <div class="modal-card">
+      <h2 id="deleteReqTitle">관리자에게 삭제 요청</h2>
+      <div id="deleteReqTarget" class="hint" style="margin-top:0; font-weight:700; color:var(--text);"></div>
+      <input type="hidden" id="deleteReqStockId" value="" />
+      <input type="hidden" id="deleteReqStockName" value="" />
+      <input type="hidden" id="deleteReqGame" value="" />
+      <div class="field" style="margin-top:12px;">
+        <label for="deleteReqReason">삭제 사유 (필수)</label>
+        <textarea id="deleteReqReason" placeholder="예) 중복 등록, 종료된 배당, 링크 오류 등"></textarea>
+        <div id="deleteReqErr" class="field-error hidden"></div>
+      </div>
+      <div class="btn-row" style="margin-top:14px; justify-content:flex-end;">
+        <button class="btn btn-sm" type="button" onclick="App.closeDeleteRequestModal()">취소</button>
+        <button class="btn btn-sm btn-danger" id="deleteReqSubmitBtn" type="button" onclick="App.submitDeleteRequest()">요청 보내기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const API_BASE_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
+
+const GAME_CATEGORIES = [
+  '밈코인', '블루 아카이브', '우마무스메', '승리의 여신: 니케', '원신', '이터널 리턴',
+  '붕괴: 스타레일', 'ETF', '림버스 컴퍼니', '트릭컬 리바이브', '명조', '아이돌',
+  '벽람항로', '명일방주', '젠레스 존 제로', '프로젝트 세카이', '프린세스 커넥트! Re:Dive',
+  '이환', '명일방주: 엔드필드', '스텔라 소라', '리버스: 1999', '소녀전선2: 망명',
+  '실버 팰리스', '아이돌 마스터 신데렐라 걸즈 스타라이트 스테이지', '아주르 프로밀리아',
+  '붕괴3rd', '에픽세븐', '브라운더스트 2', '스타세이비어', '붕괴: 넥서스 아니마',
+  '몬길: STAR DIVE', '아이돌 마스터 밀리언 라이브! 시어터 데이즈', '학원 아이돌 마스터',
+  '아이돌 마스터 샤이니 컬러즈', '카오스 제로 나이트메어', '지구온라인',
+  '퍼니싱 그레이 레이븐', '뱅드림! 아워 노트', '듀엣 나이트 어비스',
+  '뱅드림! 걸즈 밴드 파티!', '무한대', '체이싱 칼레이도라이더'
+];
+const PERIOD_LABEL = { NONE: '', '3D': '3일 이상 보유', '7D': '7일 이상 보유', '14D': '14일 이상 보유' };
+const TAB_LABELS = { my: '내 주식', explore: '탐색', calendar: '달력', register: '등록', admin: '관리자' };
+const DAILY_REGISTER_LIMIT = 5;
+const REGISTER_QUOTA_KEY = 'saam_daily_register_quota_v1';
+const QUOTA_TOKEN_KEY = 'saam_quota_token_v1';
+const ALLOWED_LINK_REGEX = /^https:\/\/(?:www\.)?372\.ro\/(\d+)\/?(?:[?#].*)?$/i;
+const HTML_TAG_DETECT_REGEX = /<\s*\/?\s*[a-zA-Z][^>]*>|<!--[\s\S]*?-->/;
+const HTML_TAG_STRIP_REGEX = /<!--[\s\S]*?-->|<[^>]*>/g;
+const WEEKDAYS = [
+  { key: 'SUN', label: '일', jsDay: 0 },
+  { key: 'MON', label: '월', jsDay: 1 },
+  { key: 'TUE', label: '화', jsDay: 2 },
+  { key: 'WED', label: '수', jsDay: 3 },
+  { key: 'THU', label: '목', jsDay: 4 },
+  { key: 'FRI', label: '금', jsDay: 5 },
+  { key: 'SAT', label: '토', jsDay: 6 }
+];
+const DAY_LABEL_MAP = Object.fromEntries(WEEKDAYS.map(d => [d.key, d.label]));
+
+function todayYmd() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function toYmd(y, m, day) {
+  return `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+function normalizeDays(raw) {
+  if (!Array.isArray(raw)) return [];
+  const valid = new Set(WEEKDAYS.map(d => d.key));
+  const set = new Set(raw.map(d => String(d || '').toUpperCase()).filter(k => valid.has(k)));
+  return WEEKDAYS.map(d => d.key).filter(k => set.has(k));
+}
+function getQuotaToken() {
+  try {
+    let token = localStorage.getItem(QUOTA_TOKEN_KEY);
+    if (!token) {
+      token = 'QT_' + Math.random().toString(36).slice(2, 12) + '_' + Date.now().toString(36);
+      localStorage.setItem(QUOTA_TOKEN_KEY, token);
+    }
+    return token;
+  } catch (e) { return ''; }
+}
+function getRegisterQuota() {
+  const today = todayYmd();
+  try {
+    const raw = JSON.parse(localStorage.getItem(REGISTER_QUOTA_KEY) || '{}');
+    if (raw.date !== today) return { date: today, count: 0 };
+    return { date: today, count: Math.max(0, Number(raw.count || 0)) };
+  } catch (e) { return { date: today, count: 0 }; }
+}
+function consumeRegisterQuota() {
+  const q = getRegisterQuota();
+  const nextCount = Math.min(DAILY_REGISTER_LIMIT, q.count + 1);
+  try { localStorage.setItem(REGISTER_QUOTA_KEY, JSON.stringify({ date: q.date, count: nextCount })); } catch (e) {}
+  return nextCount;
+}
+
+const StockGateway = {
+  async getJson(action) {
+    const url = `${API_BASE_URL}?action=${encodeURIComponent(action)}`;
+    const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) throw new Error(data.message || 'API 조회 실패');
+    return data;
+  },
+  async postJson(body) {
+    const res = await fetch(API_BASE_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'API 요청 실패');
+    return data;
+  },
+  async getStocks() {
+    const data = await this.getJson('getStocks');
+    return Array.isArray(data.stocks) ? data.stocks : [];
+  },
+  upsertStock(payload, quotaToken) {
+    return this.postJson({ action: 'upsertStock', payload, quotaToken });
+  },
+  deleteStock(stockId, passcode) {
+    return this.postJson({ action: 'deleteStock', stockId, passcode });
+  },
+  async verifyAdminPasscode(passcode) {
+    const data = await this.postJson({ action: 'verifyAdminPasscode', passcode });
+    return Boolean(data.valid);
+  },
+  submitDeletionRequest(stockId, stockName, game, reason, quotaToken) {
+    return this.postJson({ action: 'submitDeletionRequest', stockId, stockName, game, reason, quotaToken });
+  },
+  async getDeletionRequests(passcode) {
+    const data = await this.postJson({ action: 'getDeletionRequests', passcode });
+    return Array.isArray(data.requests) ? data.requests : [];
+  },
+  resolveDeletionRequest(requestId, resolution, passcode) {
+    return this.postJson({ action: 'resolveDeletionRequest', requestId, resolution, passcode });
+  }
+};
+
+const HoldingsStore = {
+  KEY: 'saam_my_holdings_v1',
+  load() {
+    try { return JSON.parse(localStorage.getItem(this.KEY) || '[]'); }
+    catch (e) { return []; }
+  },
+  save(list) { localStorage.setItem(this.KEY, JSON.stringify(list)); }
+};
+
+const DomUtils = {
+  hasHtmlTags(value) { return HTML_TAG_DETECT_REGEX.test(String(value || '')); },
+  stripHtmlTags(value) { return String(value || '').replace(HTML_TAG_STRIP_REGEX, '').replace(/[\u0000-\u001F\u007F]/g, ' ').trim(); },
+  escapeHtml(s) {
+    return String(s).replace(/[&<>"'=`]/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '=': '&#61;', '`': '&#96;'
+    }[m]));
+  },
+  escapeAttr(s) { return this.escapeHtml(s).replace(/"/g, '&quot;'); },
+  sanitizeStockUrl(raw) {
+    const trimmed = String(raw || '').trim();
+    const match = trimmed.match(ALLOWED_LINK_REGEX);
+    if (!match) return '';
+    return `https://372.ro/${match[1]}`;
+  },
+  normalizeUrl(url) { return this.sanitizeStockUrl(url).replace(/\/+$/, '').toLowerCase(); },
+  setFieldError(inputId, errId, msg) {
+    const input = document.getElementById(inputId);
+    const err = document.getElementById(errId);
+    if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (err) { err.textContent = msg || ''; err.classList.toggle('hidden', !msg); }
+  },
+  toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(this._t);
+    this._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+};
+
+const AliasIndex = {
+  normalizeKey(v) { return DomUtils.stripHtmlTags(v).replace(/\s+/g, ' ').toLowerCase(); },
+  getGame(stock) { return DomUtils.stripHtmlTags(stock?.game || stock?.conditions?.game || '미분류') || '미분류'; },
+  parseAliases(raw, primaryName) {
+    const list = Array.isArray(raw) ? raw : String(raw || '').split(/[,\n]+/);
+    const primaryKey = this.normalizeKey(primaryName);
+    const seen = new Set();
+    const out = [];
+    list.forEach(item => {
+      const cleaned = DomUtils.stripHtmlTags(item).replace(/\s+/g, ' ');
+      const key = this.normalizeKey(cleaned);
+      if (!cleaned || key === primaryKey || seen.has(key)) return;
+      seen.add(key);
+      out.push(cleaned);
+    });
+    return out;
+  },
+  getStockTerms(stock) {
+    return [stock.stockName, ...this.parseAliases(stock.conditions?.aliases, stock.stockName)]
+      .map(t => this.normalizeKey(t))
+      .filter(Boolean);
+  },
+  getDuplicateNameKeys(stocks) {
+    const ownersByName = new Map();
+    stocks.forEach(stock => {
+      const ownerId = String(stock.stockId || `${this.getGame(stock)}::${stock.stockName}`);
+      this.getStockTerms(stock).forEach(term => {
+        if (!ownersByName.has(term)) ownersByName.set(term, new Set());
+        ownersByName.get(term).add(ownerId);
+      });
+    });
+    const dupKeys = new Set();
+    ownersByName.forEach((set, term) => { if (set.size > 1) dupKeys.add(term); });
+    return dupKeys;
+  },
+  formatDisplayName(stock, dupKeys = null) {
+    const name = String(stock?.stockName || '').trim();
+    const key = this.normalizeKey(name);
+    if (dupKeys && dupKeys.has(key)) return `${name} (${this.getGame(stock)})`;
+    return name;
+  },
+  resolveCandidates(rawName, stocks) {
+    const key = this.normalizeKey(rawName);
+    if (!key) return [];
+    const exact = stocks.filter(stock => this.getStockTerms(stock).includes(key));
+    if (exact.length) return exact;
+    const prefixMap = new Map();
+    stocks.forEach(stock => {
+      this.getStockTerms(stock).forEach(term => {
+        if (key.startsWith(term + ' ') || key.startsWith(term + '(') || key.startsWith(term + '_')) {
+          prefixMap.set(String(stock.stockId || `${this.getGame(stock)}::${stock.stockName}`), stock);
+        }
+      });
+    });
+    return Array.from(prefixMap.values());
+  },
+  matchesHoldingToStock(holding, stock) {
+    if (holding.stockId && stock.stockId && String(holding.stockId) === String(stock.stockId)) return true;
+    if (holding.game && this.normalizeKey(holding.game) !== this.normalizeKey(this.getGame(stock))) return false;
+    const hKey = this.normalizeKey(holding.stockName);
+    if (!hKey) return false;
+    return this.getStockTerms(stock).some(term => hKey === term || hKey.startsWith(term + ' ') || hKey.startsWith(term + '(') || hKey.startsWith(term + '_'));
+  },
+  matchesQuery(stock, query) {
+    const q = this.normalizeKey(query);
+    if (!q) return true;
+    return this.getStockTerms(stock).some(term => term.includes(q)) || this.normalizeKey(this.getGame(stock)).includes(q);
+  },
+  matchesMyQuery(holding, stock, dupKeys, query) {
+    const q = this.normalizeKey(query);
+    if (!q) return true;
+    if (this.normalizeKey(holding.stockName).includes(q)) return true;
+    if (holding.game && this.normalizeKey(holding.game).includes(q)) return true;
+    if (!stock) return false;
+    return this.matchesQuery(stock, q) || this.normalizeKey(this.formatDisplayName(stock, dupKeys)).includes(q);
+  }
+};
+
+const PolicyRegistry = {
+  evaluators: {
+    AUTO(_cond, holding) { return { shares: Number(holding?.shares || 0), minShares: 0, minOk: Boolean(holding), cap: null, toBuy: null }; },
+    EQUAL(cond, holding) {
+      const shares = Number(holding?.shares || 0);
+      const minShares = Number(cond?.minShares ?? 0);
+      return { shares, minShares, minOk: shares >= minShares, cap: null, toBuy: null };
+    },
+    PROPORTIONAL(cond, holding) {
+      const shares = Number(holding?.shares || 0);
+      const minShares = Number(cond?.minShares ?? 0);
+      const cap = (cond?.calcCapShares === '' || cond?.calcCapShares == null) ? null : Number(cond.calcCapShares);
+      const toBuy = cap !== null ? Math.max(0, cap - shares) : null;
+      return { shares, minShares, minOk: shares >= minShares, cap, toBuy };
+    }
+  },
+  evaluate(mode, cond, holding) { return (this.evaluators[mode] || this.evaluators.PROPORTIONAL)(cond || {}, holding); },
+  isConditionMet(stock, holding) {
+    if (!stock || !holding) return false;
+    if (stock.mode === 'AUTO') return true;
+    return this.evaluate(stock.mode, stock.conditions, holding).minOk;
+  }
+};
+
+const CardRenderer = {
+  holdingPill(holding) {
+    return holding
+      ? `<span class="holding-pill owned">보유 ${Number(holding.shares || 0).toLocaleString()}주</span>`
+      : `<span class="holding-pill unowned">미보유</span>`;
+  },
+  shortcut(cond) {
+    const safeUrl = DomUtils.sanitizeStockUrl(cond?.linkUrl);
+    return safeUrl ? `<a class="shortcut-link" href="${DomUtils.escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer">바로가기 ↗</a>` : '';
+  },
+  aliasChips(cond) {
+    const aliases = AliasIndex.parseAliases(cond?.aliases, '');
+    if (!aliases.length) return '';
+    return `<div class="chip-wrap" style="margin-top:6px;">${aliases.map(a => `<span class="chip alias">이격/의상: ${DomUtils.escapeHtml(a)}</span>`).join('')}</div>`;
+  },
+  dayChipHtml(days) {
+    const list = normalizeDays(days);
+    if (!list.length) return `<span class="chip day-none">요일 없음</span>`;
+    return `<span class="chip day">${list.map(k => DAY_LABEL_MAP[k]).join('·')}요일</span>`;
+  },
+  conditionChips(mode, cond = {}) {
+    const chips = [];
+    if (mode === 'AUTO') {
+      chips.push(`<span class="chip auto">자동배당</span>`);
+    } else {
+      chips.push(`<span class="chip">${mode === 'EQUAL' ? '1인 균등' : '보유 비례'}</span>`);
+      if (Number(cond.minShares || 0) > 0) chips.push(`<span class="chip">최소 ${Number(cond.minShares)}주</span>`);
+      if (mode === 'PROPORTIONAL' && cond.calcCapShares !== '' && cond.calcCapShares != null) chips.push(`<span class="chip">상한 ${Number(cond.calcCapShares)}주</span>`);
+      const pText = PERIOD_LABEL[cond.holdingPeriod || 'NONE'];
+      if (pText) chips.push(`<span class="chip">${DomUtils.escapeHtml(pText)}</span>`);
+      const inactive = String(cond.inactiveExcludeDays || 'NONE');
+      if (inactive !== 'NONE') chips.push(`<span class="chip">${inactive}일 이상 미접 제외</span>`);
+      if (normalizeDays(cond.dividendDays).length) chips.push(this.dayChipHtml(cond.dividendDays));
+    }
+    return `<div class="chip-wrap">${chips.join('')}</div>`;
+  },
+  trancheFeedback(mode, cond, holding, showCapRemain = false) {
+    if (mode === 'AUTO' || !holding) return '';
+    const ev = PolicyRegistry.evaluate(mode, cond, holding);
+    const parts = [];
+    if (!ev.minOk) parts.push(`<div class="status-badge status-warn">최소 ${ev.minShares}주 미달</div>`);
+    if (showCapRemain && mode === 'PROPORTIONAL' && ev.toBuy !== null) parts.push(`<div class="cap-remain">상한까지 남은 주식 수 : ${ev.toBuy.toLocaleString()}</div>`);
+    return parts.join('');
+  },
+  extras(stock) {
+    if (stock.mode === 'AUTO') return [];
+    const c = stock.conditions || {};
+    if (Array.isArray(c.extraDividends) && c.extraDividends.length) return c.extraDividends.filter(ex => ex && ex.enabled !== false);
+    return (c.extraDividend && c.extraDividend.enabled) ? [c.extraDividend] : [];
+  },
+  tranches(stock, holding, showCapRemain = false) {
+    const c = stock.conditions || {};
+    const baseLabel = DomUtils.stripHtmlTags(c.baseLabel) || (stock.mode === 'AUTO' ? '자동배당' : '기본 배당');
+    if (stock.mode === 'AUTO') {
+      return `<div class="tranche-box auto ${holding ? 'met' : ''}"><div class="tranche-label">${DomUtils.escapeHtml(baseLabel)}</div>${this.conditionChips('AUTO', c)}</div>`;
+    }
+    const baseEv = PolicyRegistry.evaluate(stock.mode, c, holding);
+    const baseMet = Boolean(holding) && baseEv.minOk;
+    const baseHtml = `<div class="tranche-box ${baseMet ? 'met' : ''}"><div class="tranche-label">${DomUtils.escapeHtml(baseLabel)}</div>${this.conditionChips(stock.mode, c)}${this.trancheFeedback(stock.mode, c, holding, showCapRemain)}</div>`;
+    const extraHtml = this.extras(stock).map((ex, i) => {
+      const exMode = ex.mode || 'PROPORTIONAL';
+      const exEv = PolicyRegistry.evaluate(exMode, ex, holding);
+      const exMet = Boolean(holding) && exEv.minOk;
+      return `<div class="tranche-box extra ${exMet ? 'met' : ''}"><div class="tranche-label">${DomUtils.escapeHtml(DomUtils.stripHtmlTags(ex.label) || `추가 배당 ${i + 1}`)}</div>${this.conditionChips(exMode, ex)}${this.trancheFeedback(exMode, ex, holding, showCapRemain)}</div>`;
+    }).join('');
+    return baseHtml + extraHtml;
+  },
+  skeletonList(count = 3) {
+    return Array.from({ length: count }).map(() => `<div class="skeleton-card" aria-hidden="true"><div class="skeleton-line short"></div><div class="skeleton-line mid"></div><div class="skeleton-line"></div></div>`).join('');
+  }
+};
+
+const App = {
+  state: {
+    activeTab: 'my',
+    loadingStocks: true,
+    stocks: [],
+    holdings: HoldingsStore.load(),
+    baseDaysDraft: [],
+    aliasDrafts: [],
+    extraDrafts: [],
+    adminUnlocked: false,
+    adminPasscode: '',
+    verifyingAdmin: false,
+    adminQuery: '',
+    deletingStockId: '',
+    deletionRequests: [],
+    loadingDeletionRequests: false,
+    resolvingRequestId: '',
+    composing: { my: false, explore: false, edit: false, admin: false },
+    editQuery: '',
+    calendar: { year: new Date().getFullYear(), month: new Date().getMonth(), onlyOwned: true },
+    my: { query: '', filter: 'ALL', sort: 'DEFAULT', showCondFilter: false, game: 'ALL', mode: 'ALL', dividendDay: 'ALL', maxMinShares: '' },
+    explore: { query: '', filter: 'ALL', game: 'ALL', sort: 'DEFAULT', showCondFilter: false, maxMinShares: '', maxCapShares: '', holdingPeriod: 'ALL', inactiveDays: 'ALL', dividendDay: 'ALL' }
+  },
+
+  getDupKeys() { return AliasIndex.getDuplicateNameKeys(this.state.stocks); },
+  findHoldingForStock(stock) {
+    const matched = this.state.holdings.filter(h => AliasIndex.matchesHoldingToStock(h, stock));
+    if (!matched.length) return null;
+    return { stockId: stock.stockId, stockName: stock.stockName, game: AliasIndex.getGame(stock), shares: matched.reduce((s, h) => s + Number(h.shares || 0), 0) };
+  },
+  setHoldings(nextList) {
+    const merged = new Map();
+    nextList.forEach(h => {
+      const candidates = AliasIndex.resolveCandidates(h.stockName, this.state.stocks);
+      const matched = h.stockId
+        ? this.state.stocks.find(s => String(s.stockId) === String(h.stockId))
+        : (h.game ? candidates.find(s => AliasIndex.normalizeKey(AliasIndex.getGame(s)) === AliasIndex.normalizeKey(h.game)) : (candidates.length === 1 ? candidates[0] : null));
+      const canonical = matched ? matched.stockName : DomUtils.stripHtmlTags(h.stockName);
+      const game = matched ? AliasIndex.getGame(matched) : DomUtils.stripHtmlTags(h.game);
+      const key = matched ? `ID::${matched.stockId}` : `RAW::${AliasIndex.normalizeKey(game)}::${AliasIndex.normalizeKey(canonical)}`;
+      if (!AliasIndex.normalizeKey(canonical)) return;
+      if (merged.has(key)) merged.get(key).shares += Number(h.shares || 0);
+      else merged.set(key, { stockId: matched?.stockId || h.stockId || null, stockName: canonical, game, shares: Number(h.shares || 0), updatedAt: h.updatedAt || new Date().toISOString() });
+    });
+    const normalized = Array.from(merged.values());
+    HoldingsStore.save(normalized);
+    this.state.holdings = normalized;
+  },
+
+  populateGameSelects() {
+    const sel = document.getElementById('regGame');
+    if (sel && !sel.options.length) {
+      sel.innerHTML = GAME_CATEGORIES.map(g => `<option value="${DomUtils.escapeAttr(g)}">${DomUtils.escapeHtml(g)}</option>`).join('');
+    }
+  },
+  renderQuotaStatus() {
+    const el = document.getElementById('regQuotaText');
+    if (!el) return;
+    const q = getRegisterQuota();
+    const remain = Math.max(0, DAILY_REGISTER_LIMIT - q.count);
+    el.textContent = `오늘 신규 등록 가능: ${remain}/${DAILY_REGISTER_LIMIT}개`;
+  },
+
+  async init() {
+    this.populateGameSelects();
+    const regNameEl = document.getElementById('regName');
+    const regLinkEl = document.getElementById('regLink');
+    ['regMode', 'minShares', 'calcCap', 'holdingPeriod', 'inactiveDays'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => this.updatePreview());
+      el.addEventListener('change', () => this.updatePreview());
+    });
+    regNameEl.addEventListener('input', () => { DomUtils.setFieldError('regName', 'regNameErr', ''); this.updatePreview(); });
+    regLinkEl.addEventListener('input', () => { DomUtils.setFieldError('regLink', 'regLinkErr', ''); });
+
+    this.renderDayPicker('baseDayPicker', this.state.baseDaysDraft);
+    this.toggleModeFields();
+    this.renderAliasRows();
+    this.renderExtraDividendRows();
+    this.renderQuotaStatus();
+    this.renderAll();
+    await this.reloadStocks();
+  },
+
+  async reloadStocks() {
+    this.state.loadingStocks = true;
+    this.renderAll();
+    try {
+      const loaded = await StockGateway.getStocks();
+      this.state.stocks = Array.isArray(loaded) ? loaded : [];
+      this.setHoldings(this.state.holdings);
+    } catch (e) {
+      console.error(e);
+      DomUtils.toast('시트를 불러오지 못했습니다. API 주소와 배포 권한을 확인해 주세요.');
+    } finally {
+      this.state.loadingStocks = false;
+      this.renderAll();
+    }
+  },
+
+  renderAll() { this.renderMy(); this.renderExplore(); this.renderCalendar(); this.renderEditList(); this.renderAdmin(); this.renderQuotaStatus(); },
+  switchTab(tab) {
+    if (tab === 'admin' && !this.state.adminUnlocked) { this.openAdminGate(); return; }
+    this.state.activeTab = tab;
+    ['my', 'explore', 'calendar', 'register', 'admin'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      const navBtn = document.getElementById('btn-' + t);
+      if (navBtn) navBtn.classList.toggle('active', t === tab);
+    });
+    document.getElementById('breadcrumb').innerHTML = `사암증권 &gt; <strong>${DomUtils.escapeHtml(TAB_LABELS[tab] || tab)}</strong>`;
+    if (tab === 'calendar') this.renderCalendar();
+    if (tab === 'admin') { this.renderAdmin(); this.loadDeletionRequests(); }
+    if (tab === 'register') this.renderQuotaStatus();
+  },
+
+  openAdminGate() {
+    if (this.state.adminUnlocked) { this.switchTab('admin'); return; }
+    const modal = document.getElementById('adminModal');
+    const input = document.getElementById('adminPwInput');
+    modal.classList.remove('hidden');
+    DomUtils.setFieldError('adminPwInput', 'adminPwErr', '');
+    input.value = '';
+    setTimeout(() => input.focus(), 10);
+  },
+  closeAdminGate() {
+    document.getElementById('adminModal').classList.add('hidden');
+    DomUtils.setFieldError('adminPwInput', 'adminPwErr', '');
+  },
+  async verifyAdminPassword() {
+    if (this.state.
