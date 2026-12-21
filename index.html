@@ -64,7 +64,6 @@
     .breadcrumb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .breadcrumb { font-size: 0.9rem; color: var(--sub); display: flex; align-items: center; gap: 6px; }
     .breadcrumb strong { color: var(--text); }
-    .measure { max-width: 58ch; margin: 0; font-size: 0.9rem; color: var(--sub); }
 
     .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(18px, 2.5vw, 26px); margin-bottom: 16px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04); }
     .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; flex-wrap: wrap; }
@@ -258,7 +257,6 @@
   <main class="container">
     <div class="breadcrumb-bar">
       <div class="breadcrumb" id="breadcrumb">사암증권 &gt; <strong>내 주식</strong></div>
-      <p class="measure">보유 수량은 브라우저에 저장되고, 배당 기준·요일·이격/의상은 공유 시트와 자동 동기화됩니다.</p>
     </div>
 
     <section id="tab-my" class="panel"></section>
@@ -337,7 +335,6 @@
           <h2 style="font-size:1rem; color:#3730a3;">이격/의상 등록</h2>
           <button class="btn btn-sm btn-primary" type="button" onclick="App.addAliasRow()">+ 이격/의상 추가</button>
         </div>
-        <div class="hint" style="margin-top:0;">같은 캐릭터의 다른 이름이나 의상 표기(예: 삼로롱, 완장)를 행 단위로 추가하세요.</div>
         <div id="aliasList"></div>
       </div>
 
@@ -350,7 +347,6 @@
           <h2 style="font-size:1rem; color:#1d4ed8;">추가 배당 기준 (여러 개 가능)</h2>
           <button class="btn btn-sm btn-primary" type="button" onclick="App.addExtraDividendRow()">+ 배당 기준 추가</button>
         </div>
-        <div class="hint" style="margin-top:0;">회차별(예: 2차 배당, 특별 배당) 조건을 여러 개 등록할 수 있습니다.</div>
         <div id="extraDividendList"></div>
       </div>
 
@@ -361,7 +357,6 @@
 
       <div class="btn-row" style="margin-top:14px;">
         <button class="btn btn-primary" id="saveBtn" type="button" onclick="App.saveStock()">등록하기</button>
-        <span id="regQuotaText" class="hint" style="margin:0;"></span>
         <span id="regStatus" class="hint" style="margin:0;"></span>
       </div>
 
@@ -390,14 +385,13 @@
   </main>
 
   <footer class="app-footer">
-    <span>사암증권 배당주 매니저 · 공유 시트 동기화 · 신규 등록 일 5개 제한</span>
+    <span>사암증권 배당주 매니저</span>
     <button class="footer-admin-link" type="button" onclick="App.openAdminGate()">관리자 콘솔</button>
   </footer>
 
   <div id="adminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal-card">
       <h2 id="adminModalTitle">관리자 비밀번호</h2>
-      <div class="hint" style="margin-top:0;">배당주 삭제 및 삭제 요청 확인 메뉴에 들어가려면 비밀번호를 입력하세요.</div>
       <div class="field" style="margin-top:12px;">
         <label for="adminPwInput" class="hidden">비밀번호</label>
         <input
@@ -439,7 +433,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-const API_BASE_URL = 'https://script.google.com/macros/s/AKfycbyxcJcrGWhNxgVh6lddSFNfgFa-ygTdoxr0d7mN6RL_JbQa5oY12pXyY0Wg1AwUWyIFZw/exec';
+const API_BASE_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
 
 const GAME_CATEGORIES = [
   '밈코인', '블루 아카이브', '우마무스메', '승리의 여신: 니케', '원신', '이터널 리턴',
@@ -455,8 +449,6 @@ const GAME_CATEGORIES = [
 ];
 const PERIOD_LABEL = { NONE: '', '3D': '3일 이상 보유', '7D': '7일 이상 보유', '14D': '14일 이상 보유' };
 const TAB_LABELS = { my: '내 주식', explore: '탐색', calendar: '달력', register: '등록', admin: '관리자' };
-const DAILY_REGISTER_LIMIT = 5;
-const REGISTER_QUOTA_KEY = 'saam_daily_register_quota_v1';
 const QUOTA_TOKEN_KEY = 'saam_quota_token_v1';
 const ALLOWED_LINK_REGEX = /^https:\/\/(?:www\.)?372\.ro\/(\d+)\/?(?:[?#].*)?$/i;
 const HTML_TAG_DETECT_REGEX = /<\s*\/?\s*[a-zA-Z][^>]*>|<!--[\s\S]*?-->/;
@@ -494,20 +486,6 @@ function getQuotaToken() {
     }
     return token;
   } catch (e) { return ''; }
-}
-function getRegisterQuota() {
-  const today = todayYmd();
-  try {
-    const raw = JSON.parse(localStorage.getItem(REGISTER_QUOTA_KEY) || '{}');
-    if (raw.date !== today) return { date: today, count: 0 };
-    return { date: today, count: Math.max(0, Number(raw.count || 0)) };
-  } catch (e) { return { date: today, count: 0 }; }
-}
-function consumeRegisterQuota() {
-  const q = getRegisterQuota();
-  const nextCount = Math.min(DAILY_REGISTER_LIMIT, q.count + 1);
-  try { localStorage.setItem(REGISTER_QUOTA_KEY, JSON.stringify({ date: q.date, count: nextCount })); } catch (e) {}
-  return nextCount;
 }
 
 const StockGateway = {
@@ -822,13 +800,6 @@ const App = {
       sel.innerHTML = GAME_CATEGORIES.map(g => `<option value="${DomUtils.escapeAttr(g)}">${DomUtils.escapeHtml(g)}</option>`).join('');
     }
   },
-  renderQuotaStatus() {
-    const el = document.getElementById('regQuotaText');
-    if (!el) return;
-    const q = getRegisterQuota();
-    const remain = Math.max(0, DAILY_REGISTER_LIMIT - q.count);
-    el.textContent = `오늘 신규 등록 가능: ${remain}/${DAILY_REGISTER_LIMIT}개`;
-  },
 
   async init() {
     this.populateGameSelects();
@@ -847,7 +818,6 @@ const App = {
     this.toggleModeFields();
     this.renderAliasRows();
     this.renderExtraDividendRows();
-    this.renderQuotaStatus();
     this.renderAll();
     await this.reloadStocks();
   },
@@ -866,15 +836,15 @@ const App = {
       this.setHoldings(this.state.holdings);
     } catch (e) {
       console.error(e);
-      this.state.apiWarning = '공유 시트 API를 불러오지 못했습니다. 배포 권한(모든 사용자)과 URL을 확인해 주세요.';
-      DomUtils.toast('시트를 불러오지 못했습니다.');
+      this.state.apiWarning = 'API를 불러오지 못했습니다. 배포 권한(모든 사용자)과 URL을 확인해 주세요.';
+      DomUtils.toast('불러오지 못했습니다.');
     } finally {
       this.state.loadingStocks = false;
       this.renderAll();
     }
   },
 
-  renderAll() { this.renderMy(); this.renderExplore(); this.renderCalendar(); this.renderEditList(); this.renderAdmin(); this.renderQuotaStatus(); },
+  renderAll() { this.renderMy(); this.renderExplore(); this.renderCalendar(); this.renderEditList(); this.renderAdmin(); },
   switchTab(tab) {
     if (tab === 'admin' && !this.state.adminUnlocked) { this.openAdminGate(); return; }
     this.state.activeTab = tab;
@@ -886,7 +856,6 @@ const App = {
     document.getElementById('breadcrumb').innerHTML = `사암증권 &gt; <strong>${DomUtils.escapeHtml(TAB_LABELS[tab] || tab)}</strong>`;
     if (tab === 'calendar') this.renderCalendar();
     if (tab === 'admin') { this.renderAdmin(); this.loadDeletionRequests(); }
-    if (tab === 'register') this.renderQuotaStatus();
   },
 
   openAdminGate() {
@@ -985,19 +954,19 @@ const App = {
   },
   async deleteStock(stockId, stockName) {
     if (!this.state.adminUnlocked) { this.openAdminGate(); return; }
-    if (!confirm(`'${stockName}' 배당주를 시트와 목록에서 삭제하시겠습니까?`)) return;
+    if (!confirm(`'${stockName}' 배당주를 삭제하시겠습니까?`)) return;
     this.state.deletingStockId = String(stockId);
     this.renderAdminListArea();
     try {
       const res = await StockGateway.deleteStock(stockId, this.state.adminPasscode);
-      if (!res || res.ok === false) { DomUtils.toast(res?.message || '시트 삭제에 실패했습니다.'); return; }
+      if (!res || res.ok === false) { DomUtils.toast(res?.message || '삭제에 실패했습니다.'); return; }
       this.state.stocks = this.state.stocks.filter(s => String(s.stockId) !== String(stockId));
       if (document.getElementById('editingStockId').value === String(stockId)) this.resetRegisterForm();
-      DomUtils.toast(res.message || `'${stockName}'을(를) 시트에서 삭제했습니다.`);
+      DomUtils.toast(res.message || `'${stockName}'을(를) 삭제했습니다.`);
       this.renderAll();
     } catch (e) {
       console.error(e);
-      DomUtils.toast('시트 삭제 중 오류가 발생했습니다.');
+      DomUtils.toast('삭제 중 오류가 발생했습니다.');
     } finally {
       this.state.deletingStockId = '';
       this.renderAdminListArea();
@@ -1162,9 +1131,9 @@ const App = {
       const baseEv = stock.mode === 'PROPORTIONAL' ? PolicyRegistry.evaluate(stock.mode, stock.conditions, combined) : null;
       const capInlineHtml = (baseEv && baseEv.toBuy !== null) ? `<span class="cap-remain-inline">상한까지 ${baseEv.toBuy.toLocaleString()}주</span>` : '';
       const rawNote = AliasIndex.normalizeKey(h.stockName) !== AliasIndex.normalizeKey(stock.stockName) ? `원본 표기: ${h.stockName}` : '';
-      return `<div class="item-card ${isMet ? 'met' : ''}"><div class="item-head"><div class="item-title-wrap"><span class="item-name">${DomUtils.escapeHtml(stock.stockName)}</span><span class="game-pill">${DomUtils.escapeHtml(gameLabel)}</span></div><div class="btn-row">${CardRenderer.shortcut(stock.conditions)}<button class="btn btn-sm" type="button" onclick="App.fillMyHolding('${DomUtils.escapeAttr(h.stockName)}', ${Number(h.shares || 0)}, '${DomUtils.escapeAttr(gameLabel)}')">수정</button><button class="btn btn-sm btn-danger" type="button" onclick="App.removeHolding('${DomUtils.escapeAttr(h.stockName)}', '${DomUtils.escapeAttr(gameLabel)}')">삭제</button></div></div><div class="holding-row"><span class="holding-big">${Number(combined.shares || 0).toLocaleString()}주</span>${capInlineHtml}${rawNote ? `<span class="holding-note">${DomUtils.escapeHtml(rawNote)}</span>` : ''}</div>${CardRenderer.aliasChips(stock.conditions)}${CardRenderer.tranches(stock, combined, false)}</div>`;
+      return `<div class="item-card ${isMet ? 'met' : ''}"><div class="item-head"><div class="item-title-wrap"><span class="item-name">${DomUtils.escapeHtml(stock.stockName)}</span><span class="game-pill">${DomUtils.escapeHtml(gameLabel)}</span></div><div class="btn-row">${CardRenderer.shortcut(stock.conditions)}<button class="btn btn-sm" type="button" onclick="App.fillMyHolding('${DomUtils.escapeAttr(stock.stockName)}', ${Number(h.shares || 0)}, '${DomUtils.escapeAttr(gameLabel)}')">수정</button><button class="btn btn-sm btn-danger" type="button" onclick="App.removeHolding('${DomUtils.escapeAttr(stock.stockName)}', '${DomUtils.escapeAttr(gameLabel)}')">삭제</button></div></div><div class="holding-row"><span class="holding-big">${Number(combined.shares || 0).toLocaleString()}주</span>${capInlineHtml}${rawNote ? `<span class="holding-note">${DomUtils.escapeHtml(rawNote)}</span>` : ''}</div>${CardRenderer.aliasChips(stock.conditions)}${CardRenderer.tranches(stock, combined, false)}</div>`;
     }).join('');
-    const emptyHtml = `<div class="empty-state"><p>조건에 맞는 보유 종목이 없습니다. 위에서 종목을 추가하거나 필터를 초기화해 보세요.</p><button class="btn btn-sm" type="button" onclick="App.resetMyFilters()">필터 초기화</button></div>`;
+    const emptyHtml = `<div class="empty-state"><p>조건에 맞는 보유 종목이 없습니다.</p><button class="btn btn-sm" type="button" onclick="App.resetMyFilters()">필터 초기화</button></div>`;
     area.innerHTML = `${warnHtml}<div class="my-bar"><div class="filter-pills"><button class="pill ${myState.filter==='ALL'?'active':''}" type="button" onclick="App.state.my.filter='ALL'; App.renderMyListArea()">전체 (${entries.length})</button><button class="pill ${myState.filter==='MET'?'active':''}" type="button" onclick="App.state.my.filter='MET'; App.renderMyListArea()">조건 충족 (${metCount})</button><button class="pill ${myState.filter==='UNMET'?'active':''}" type="button" onclick="App.state.my.filter='UNMET'; App.renderMyListArea()">조건 미충족 (${unmetCount})</button><button class="pill ${myState.filter==='UNREGISTERED'?'active':''}" type="button" onclick="App.state.my.filter='UNREGISTERED'; App.renderMyListArea()">조건 미등록 (${unregCount})</button></div><div class="my-sort"><label for="mySortSelect" class="hidden">정렬 기준</label><select id="mySortSelect" onchange="App.state.my.sort=this.value; App.renderMyListArea()"><option value="DEFAULT" ${myState.sort==='DEFAULT'?'selected':''}>기본순 (추가된 순)</option><option value="SHARES_DESC" ${myState.sort==='SHARES_DESC'?'selected':''}>주식 수 내림차순</option><option value="SHARES_ASC" ${myState.sort==='SHARES_ASC'?'selected':''}>주식 수 오름차순</option></select></div></div>${listHtml || emptyHtml}`;
   },
   renderMy() {
@@ -1193,7 +1162,7 @@ const App = {
     const game = document.getElementById('myGame')?.value || GAME_CATEGORIES[0];
     if (DomUtils.hasHtmlTags(rawName)) { DomUtils.setFieldError('myStockName', 'myStockErr', 'HTML 태그는 입력할 수 없습니다.'); myStockNameEl.focus(); return; }
     const name = DomUtils.stripHtmlTags(rawName);
-    if (!name) { DomUtils.setFieldError('myStockName', 'myStockErr', '종목 이름을 입력한 뒤 다시 저장하세요.'); myStockNameEl.focus(); return; }
+    if (!name) { DomUtils.setFieldError('myStockName', 'myStockErr', '종목 이름을 입력하세요.'); myStockNameEl.focus(); return; }
     DomUtils.setFieldError('myStockName', 'myStockErr', '');
     const shares = Math.max(0, Number(mySharesEl.value || 0));
     const candidates = AliasIndex.resolveCandidates(name, this.state.stocks);
@@ -1251,11 +1220,11 @@ const App = {
     const eqCount = this.state.stocks.filter(s => s.mode === 'EQUAL').length;
     const autoCount = this.state.stocks.filter(s => s.mode === 'AUTO').length;
     const list = this.getFilteredStocks();
-    const emptyHtml = `<div class="empty-state"><p>조건에 맞는 배당주가 없습니다. 필터를 초기화하거나 새 종목을 등록해 보세요.</p><div class="btn-row" style="justify-content:center;"><button class="btn btn-sm" type="button" onclick="App.resetExploreFilters()">필터 초기화</button><button class="btn btn-sm btn-primary" type="button" onclick="App.switchTab('register')">종목 등록하기</button></div></div>`;
+    const emptyHtml = `<div class="empty-state"><p>조건에 맞는 배당주가 없습니다.</p><div class="btn-row" style="justify-content:center;"><button class="btn btn-sm" type="button" onclick="App.resetExploreFilters()">필터 초기화</button><button class="btn btn-sm btn-primary" type="button" onclick="App.switchTab('register')">종목 등록하기</button></div></div>`;
     const cardsHtml = list.map(s => {
       const h = this.findHoldingForStock(s);
       const gameLabel = AliasIndex.getGame(s);
-      return `<div class="item-card ${PolicyRegistry.isConditionMet(s, h) ? 'met' : ''}"><div class="item-head"><div class="item-title-wrap"><span class="item-name">${DomUtils.escapeHtml(s.stockName)}</span><span class="game-pill">${DomUtils.escapeHtml(gameLabel)}</span></div><div class="btn-row">${CardRenderer.holdingPill(h)}${CardRenderer.shortcut(s.conditions)}<button class="btn btn-xs" type="button" onclick="App.openDeleteRequestModal('${DomUtils.escapeAttr(s.stockId)}', '${DomUtils.escapeAttr(s.stockName)}', '${DomUtils.escapeAttr(gameLabel)}')">삭제 요청</button></div></div>${CardRenderer.aliasChips(s.conditions)}${CardRenderer.tranches(s, h, false)}</div>`;
+      return `<div class="item-card ${PolicyRegistry.isConditionMet(s, h) ? 'met' : ''}"><div class="item-head"><div class="item-title-wrap"><span class="item-name">${DomUtils.escapeHtml(s.stockName)}</span><span class="game-pill">${DomUtils.escapeHtml(gameLabel)}</span></div><div class="btn-row">${CardRenderer.holdingPill(h)}${CardRenderer.shortcut(s.conditions)}</div></div>${CardRenderer.aliasChips(s.conditions)}${CardRenderer.tranches(s, h, false)}</div>`;
     }).join('');
     area.innerHTML = `<div class="my-bar"><div class="filter-pills"><button class="pill ${e.filter==='ALL'?'active':''}" type="button" onclick="App.state.explore.filter='ALL'; App.renderExplore()">전체 (${this.state.stocks.length})</button><button class="pill ${e.filter==='PROPORTIONAL'?'active':''}" type="button" onclick="App.state.explore.filter='PROPORTIONAL'; App.renderExplore()">보유 비례 (${propCount})</button><button class="pill ${e.filter==='EQUAL'?'active':''}" type="button" onclick="App.state.explore.filter='EQUAL'; App.renderExplore()">1인 균등 (${eqCount})</button><button class="pill ${e.filter==='AUTO'?'active':''}" type="button" onclick="App.state.explore.filter='AUTO'; App.renderExplore()">자동배당 (${autoCount})</button></div><div class="my-sort"><label for="exploreSort" class="hidden">정렬 기준</label><select id="exploreSort" onchange="App.state.explore.sort=this.value; App.renderExploreListArea()"><option value="DEFAULT" ${e.sort==='DEFAULT'?'selected':''}>기본순</option><option value="MIN_ASC" ${e.sort==='MIN_ASC'?'selected':''}>최소 주식 수 낮은순</option><option value="MIN_DESC" ${e.sort==='MIN_DESC'?'selected':''}>최소 주식 수 높은순</option></select></div></div>${cardsHtml || emptyHtml}`;
   },
@@ -1382,7 +1351,12 @@ const App = {
     const activeId = document.getElementById('editingStockId').value; const el = document.getElementById('editStockList'); if (!el) return;
     const dupKeys = this.getDupKeys();
     const filtered = this.state.stocks.filter(s => AliasIndex.matchesQuery(s, this.state.editQuery));
-    el.innerHTML = filtered.length ? filtered.map(s => `<div class="edit-row ${String(s.stockId) === String(activeId) ? 'active-edit' : ''}"><strong>${DomUtils.escapeHtml(AliasIndex.formatDisplayName(s, dupKeys))}</strong><button class="btn btn-sm" type="button" onclick="App.loadStockToForm('${DomUtils.escapeAttr(s.stockId)}')">수정하기</button></div>`).join('') : `<div class="empty-state"><p>검색어에 맞는 종목이 없습니다.</p><button class="btn btn-sm" type="button" onclick="App.resetEditSearch()">검색 초기화</button></div>`;
+    el.innerHTML = filtered.length
+      ? filtered.map(s => {
+          const gameLabel = AliasIndex.getGame(s);
+          return `<div class="edit-row ${String(s.stockId) === String(activeId) ? 'active-edit' : ''}"><div class="admin-row-meta"><strong>${DomUtils.escapeHtml(AliasIndex.formatDisplayName(s, dupKeys))}</strong><span class="game-pill">${DomUtils.escapeHtml(gameLabel)}</span></div><div class="btn-row"><button class="btn btn-sm" type="button" onclick="App.loadStockToForm('${DomUtils.escapeAttr(s.stockId)}')">수정하기</button><button class="btn btn-sm btn-danger" type="button" onclick="App.openDeleteRequestModal('${DomUtils.escapeAttr(s.stockId)}', '${DomUtils.escapeAttr(s.stockName)}', '${DomUtils.escapeAttr(gameLabel)}')">삭제 요청</button></div></div>`;
+        }).join('')
+      : `<div class="empty-state"><p>검색어에 맞는 종목이 없습니다.</p><button class="btn btn-sm" type="button" onclick="App.resetEditSearch()">검색 초기화</button></div>`;
   },
 
   loadStockToForm(stockId) {
@@ -1405,7 +1379,7 @@ const App = {
     document.getElementById('regLink').value = c.linkUrl || '';
     this.state.extraDrafts = CardRenderer.extras(s).map((ex, i) => ({ id: 'EX_' + i, label: ex.label || `추가 배당 ${i + 1}`, mode: ex.mode || 'PROPORTIONAL', minShares: ex.minShares ?? 0, calcCapShares: ex.calcCapShares ?? null, holdingPeriod: ex.holdingPeriod || 'NONE', inactiveExcludeDays: ex.inactiveExcludeDays || 'NONE', dividendDays: normalizeDays(ex.dividendDays) }));
     this.renderDayPicker('baseDayPicker', this.state.baseDaysDraft);
-    this.toggleModeFields(); this.renderAliasRows(); this.renderExtraDividendRows(); this.renderEditList(); this.renderQuotaStatus();
+    this.toggleModeFields(); this.renderAliasRows(); this.renderExtraDividendRows(); this.renderEditList();
     document.getElementById('regStatus').textContent = `'${s.stockName}' 수정 중`; window.scrollTo({ top: 0, behavior: 'smooth' });
   },
 
@@ -1424,7 +1398,7 @@ const App = {
     document.getElementById('regLink').value = '';
     this.state.extraDrafts = []; document.getElementById('regStatus').textContent = '';
     this.renderDayPicker('baseDayPicker', this.state.baseDaysDraft);
-    this.toggleModeFields(); this.renderAliasRows(); this.renderExtraDividendRows(); this.renderEditList(); this.renderQuotaStatus();
+    this.toggleModeFields(); this.renderAliasRows(); this.renderExtraDividendRows(); this.renderEditList();
   },
 
   async saveStock() {
@@ -1454,15 +1428,9 @@ const App = {
     }
 
     let hasError = false;
-    if (!name) { DomUtils.setFieldError('regName', 'regNameErr', '대표 종목 이름을 입력하세요. 예: 372'); if (!hasError) regNameEl.focus(); hasError = true; }
-    if (!safeLink) { DomUtils.setFieldError('regLink', 'regLinkErr', 'https://372.ro/숫자 형태로만 입력하세요. 예: https://372.ro/60812'); if (!hasError) regLinkEl.focus(); hasError = true; }
+    if (!name) { DomUtils.setFieldError('regName', 'regNameErr', '대표 종목 이름을 입력하세요.'); if (!hasError) regNameEl.focus(); hasError = true; }
+    if (!safeLink) { DomUtils.setFieldError('regLink', 'regLinkErr', 'https://372.ro/숫자 형태로만 입력하세요.'); if (!hasError) regLinkEl.focus(); hasError = true; }
     if (hasError) return;
-
-    if (isNewStock && getRegisterQuota().count >= DAILY_REGISTER_LIMIT) {
-      regStatusEl.textContent = `오늘 신규 등록 한도(${DAILY_REGISTER_LIMIT}개)에 도달했습니다.`;
-      DomUtils.toast(`브라우저당 하루 최대 ${DAILY_REGISTER_LIMIT}개까지 등록할 수 있습니다.`);
-      return;
-    }
 
     const aliases = this.collectAliases();
     const keys = new Set([AliasIndex.normalizeKey(name), ...aliases.map(a => AliasIndex.normalizeKey(a))]);
@@ -1473,7 +1441,7 @@ const App = {
       const sKeys = [AliasIndex.normalizeKey(s.stockName), ...AliasIndex.parseAliases(s.conditions?.aliases, s.stockName).map(a => AliasIndex.normalizeKey(a))];
       return sKeys.some(k => keys.has(k)) || DomUtils.normalizeUrl(s.conditions?.linkUrl) === urlKey;
     });
-    if (dup) { DomUtils.setFieldError('regName', 'regNameErr', `'${game}'의 '${dup.stockName}'과 종목명·이격/의상 또는 링크가 겹칩니다. 기존 항목을 수정하세요.`); regNameEl.focus(); return; }
+    if (dup) { DomUtils.setFieldError('regName', 'regNameErr', `'${game}'의 '${dup.stockName}'과 겹칩니다.`); regNameEl.focus(); return; }
 
     saveBtnEl.disabled = true; regStatusEl.textContent = '저장 중...';
     const isAuto = regModeEl.value === 'AUTO';
@@ -1491,15 +1459,14 @@ const App = {
       regStatusEl.textContent = res.message;
       DomUtils.toast(res.message);
       if (res.ok) {
-        if (isNewStock) consumeRegisterQuota();
         this.resetRegisterForm();
         await this.reloadStocks();
         this.switchTab('explore');
       }
     } catch (e) {
-      regStatusEl.textContent = '저장에 실패했습니다. API_BASE_URL과 배포 권한을 확인하세요.';
+      regStatusEl.textContent = '저장에 실패했습니다.';
       DomUtils.toast('저장에 실패했습니다.');
-    } finally { saveBtnEl.disabled = false; this.renderQuotaStatus(); }
+    } finally { saveBtnEl.disabled = false; }
   }
 };
 
