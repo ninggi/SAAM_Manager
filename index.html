@@ -71,7 +71,7 @@ const rules = {
   owned: s => Number(holdings[s.id]) > 0,
   can: s => rules.owned(s) && holdings[s.id] >= rules.min(s),
   extras(d) {
-    return [d.who === 'vote' && '받는 조건은 투표로 결정', d.basis === 'avg' && '최근 30일 평균 주식 수 기준', d.hold && d.hold + '일 이상 보유', d.exclRecent && '최근 7일 내 매수분 제외',
+    return [d.basis === 'avg' && '최근 30일 평균 주식 수 기준', d.hold && d.hold + '일 이상 보유', d.exclRecent && '최근 7일 내 매수분 제외',
       d.top && '보유 상위 ' + d.top + '%', d.floor && '최소 ' + d.floor.toLocaleString() + '원 보장',
       d.cap && '계산 상한 ' + d.cap + '주', d.idle && d.idle + '일 미접속 제외', d.noShort && '최근 7일 숏 주주 제외',
       d.soldMode && (d.soldMode === 'week' ? '최근 7일 ' : '직전 배당 이후 ') + d.soldPct + '% 판 주주 제외'].filter(Boolean);
@@ -207,7 +207,6 @@ function calendar() {
 const pct = v => [v, v ? '상위 ' + v + '%' : '제한 없음'];
 const FIELDS = [
   ['alloc','나누는 방법',[['pro_rata','보유 비례'],['equal','1인 균등'],['hybrid','균등 + 보유 비례']]],
-  ['who','받는 사람 조건',[['self','내가 정한다'],['vote','투표로 정한다']]],
   ['basis','주식 수 기준',[['now','지금 보유'],['avg','최근 30일 평균']]],
   ['hold','보유 기간',[[0,'제한 없음'],[3,'3일 이상'],[7,'7일 이상'],[14,'14일 이상']]],
   ['min','최소 보유 (주)'], ['top','보유 상위',[0,10,20,30,50].map(pct)],
@@ -217,7 +216,7 @@ const FIELDS = [
   ['soldPct','판 비율',[20,30,40,50].map(v => [v, v + '%'])],
   ['exclRecent','최근 7일 안에 산 주식 빼기',true], ['noShort','최근 7일 숏 친 주주 제외',true]];
 function dividendForm(d = {}) {
-  const get = {}, name = h('input', {value:d.name || '', maxLength:40});
+  const get = {}, name = h('input', {value:d.name || '', maxLength:40, placeholder:'정기 배당'});
   const fields = FIELDS.map(([k, label, o]) => {
     let el;
     if (o === true) { el = h('input', {type:'checkbox', checked:!!d[k]}); get[k] = () => el.checked; }
@@ -232,12 +231,12 @@ function dividendForm(d = {}) {
   const sync = () => { at('cap').hidden = ctl('alloc').value === 'equal'; ctl('soldPct').disabled = !ctl('soldMode').value; };
   ctl('alloc').onchange = ctl('soldMode').onchange = sync; sync();
   const box = h('div', {className:'card'},
-    h('div', {className:'form'}, h('label', {}, '배당 이름 (필수)', name), at('alloc'), at('min'), at('cap')),
+    h('div', {className:'form'}, h('label', {}, '배당 이름 (비우면 정기 배당)', name), at('alloc'), at('min'), at('cap')),
     group('배당 요일', h('div', {className:'bar checks'}, days.map((c, i) => h('label', {}, c, DAYS[i])))),
-    group('받는 조건', grid('who','basis','hold','top','floor')),
+    group('받는 조건', grid('basis','hold','top','floor')),
     group('제외 조건', grid('idle','soldMode','soldPct'), checks('exclRecent','noShort')),
     h('div', {className:'bar'}, btn('이 배당 빼기', () => { if (box.parentNode.children.length < 2) toast('배당은 1개 이상 필요합니다.'); else if (confirm('이 배당 입력을 뺄까요?')) box.remove(); }, 'danger')));
-  box.read = () => ({name:name.value, days:days.filter(c => c.checked).map(c => +c.value), ...Object.fromEntries(Object.entries(get).map(([k,g]) => [k, g()])), ...(get.alloc() === 'equal' && {cap:0})});
+  box.read = () => ({name:name.value.trim() || '정기 배당', days:days.filter(c => c.checked).map(c => +c.value), ...Object.fromEntries(Object.entries(get).map(([k,g]) => [k, g()])), ...(get.alloc() === 'equal' && {cap:0})});
   return box;
 }
 function stockForm(s, label, send, withLink) {
@@ -247,8 +246,7 @@ function stockForm(s, label, send, withLink) {
   const divs = h('div', {}, (s?.dividends || [{}]).map(dividendForm)), msg = h('p', {role:'status'});
   const go = btn(label, async () => {
     const data = {name:name.value.trim(), url:url.value.trim(), outfit:outfit.value, dividends:[...divs.children].map(c => c.read())};
-    const bad = withLink && !data.name ? [name, '종목 이름을 입력하세요.'] : withLink && !LINK.test(data.url) ? [url, '링크는 https://372.ro/숫자 형식으로 입력하세요.']
-      : data.dividends.some(d => !d.name.trim()) ? [null, '모든 배당의 이름을 입력하세요.'] : null;
+    const bad = withLink && !data.name ? [name, '종목 이름을 입력하세요.'] : withLink && !LINK.test(data.url) ? [url, '링크는 https://372.ro/숫자 형식으로 입력하세요.'] : null;
     if (bad) { msg.textContent = '⚠ ' + bad[1]; bad[0]?.focus(); return; }
     go.disabled = true; go.textContent = '처리 중…';
     try { await send(data); msg.textContent = '✓ 완료했습니다.'; toast('완료했습니다.'); }
