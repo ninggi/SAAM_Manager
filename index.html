@@ -24,7 +24,7 @@ nav button{border-color:transparent;background:none;color:var(--sub)}nav .on{bac
 main>.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,28px);box-shadow:0 6px 24px rgba(15,23,42,.05)}
 .panel .panel{background:var(--box);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:12px;overflow-wrap:anywhere}
-.list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.list .card{margin:0;cursor:pointer}.list .card:hover{border-color:var(--pink)}.card.met{border-color:var(--okline)}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.list .card{margin:0;cursor:pointer}.list .card:hover{border-color:var(--pink)}.explore .list .card.owned{background:var(--soft);border:2px solid var(--pink)}
 .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.head b{font-size:1.25rem;font-weight:800}.head .price{margin-left:auto}
 .box{background:var(--box);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.box.met{background:var(--oksoft);border-color:var(--okline)}
 .chip{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;margin:6px 6px 0 0;font-size:.9rem;font-weight:600}
@@ -109,13 +109,12 @@ function tranche(s, d, qtyN) {
   const n = qtyN ?? (Number(holdings[s.id]) || 0), met = n > 0 && n >= d.min;
   return h('div', {className:'box' + (met ? ' met' : '')}, h('b', {}, d.name || '배당'),
     n > 0 && h('span', {className:'tag'}, met ? '✓ 받을 수 있음' : '✕ 못 받음'),
-    h('div', {}, [ALLOC[d.alloc], '최소 ' + d.min + '주' + (s.price ? ' (' + won(d.min * s.price) + ')' : ''), dayText(d)].map(chip)),
-    rules.extras(d).length > 0 && h('div', {className:'sub'}, 'ⓘ 추가 조건 확인 ', rules.extras(d).map(chip)));
+    h('div', {}, [ALLOC[d.alloc], '최소 ' + d.min + '주' + (s.price ? ' (' + won(d.min * s.price) + ')' : ''), dayText(d), ...rules.extras(d)].map(chip)));
 }
 function card(s, inDetail) {
   const click = inDetail ? {} : {tabIndex:0, role:'button', onclick:() => detail(s),
     onkeydown:e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); detail(s); } }};
-  return h('div', {...click, className:'card' + (rules.can(s) ? ' met' : '')},
+  return h('div', {...click, className:'card' + (rules.owned(s) ? ' owned' : '')},
     h('div', {className:'head'}, h('b', {}, title(s)), h('span', {className:'tag'}, s.sector),
       h('span', {className:'tag'}, rules.owned(s) ? '★ 보유 ' + holdings[s.id] + '주' : '☆ 미보유'), h('span', {className:'price'}, won(s.price))),
     s.dividends.map(d => tranche(s, d)),
@@ -311,8 +310,8 @@ const VIEWS = {'내 주식':mine, '탐색':() => listView(() => stocks), '달력
 function show(name) {
   tab = name;
   document.getElementById('nav').replaceChildren(...Object.keys(VIEWS).map(n => { const b = btn(n, () => show(n), n === name ? 'on' : ''); if (n === name) b.ariaCurrent = 'page'; return b; }));
-  document.getElementById('crumb').textContent = '사암증권 > ' + (name === 'admin' ? '관리자' : name);
-  main.replaceChildren(h('section', {className:'panel'}, h('h2', {}, name === 'admin' ? '관리자' : name), ...(name === 'admin' ? admin() : VIEWS[name]())));
+  document.getElementById('crumb').textContent = '사암증권 배당주 매니저 > ' + (name === 'admin' ? '관리자' : name);
+  main.replaceChildren(h('section', {className:'panel' + (name === '탐색' ? ' explore' : '')}, h('h2', {}, name === 'admin' ? '관리자' : name), ...(name === 'admin' ? admin() : VIEWS[name]())));
 }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
