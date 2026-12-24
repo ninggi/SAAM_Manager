@@ -43,6 +43,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);bor
 .group{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}.group h4{margin:0;font-size:1.05rem}
 .checks label{display:flex;align-items:center;gap:4px;min-height:44px;margin-right:12px}
 input:focus::placeholder{color:transparent}
+.chip.day{background:#6d28d9;border-color:#6d28d9;color:#fff;font-weight:800}
+.chip.day.none-day{background:transparent;border:1px dashed var(--line2);color:var(--sub)}
 </style></head><body>
 <header><h1 id="logo">사암 배당 매니저</h1><nav id="nav" aria-label="주 메뉴"></nav><button type="button" id="theme">다크 모드</button></header>
 <div class="sub" id="crumb" style="max-width:1080px;margin:16px auto 0;padding:0 clamp(12px,3vw,32px)"></div><main id="main" aria-live="polite">불러오는 중…</main><div id="toast" role="status"></div>
@@ -72,10 +74,10 @@ const rules = {
   owned: s => Number(holdings[s.id]) > 0,
   can: s => rules.owned(s) && holdings[s.id] >= rules.min(s),
   extras(d) {
-    return [d.basis === 'avg' && '최근 30일 평균 주식 수 기준', d.hold && d.hold + '일 이상 보유',
-      d.top && '보유 상위 ' + d.top + '%', d.floor && '최소 ' + d.floor.toLocaleString() + '원 보장',
-      d.cap && '계산 상한 ' + d.cap + '주', d.idle && d.idle + '일 미접속 제외', d.noShort && '최근 7일 숏 주주 제외',
-      d.soldMode && (d.soldMode === 'week' ? '최근 7일 ' : '직전 배당 이후 ') + d.soldPct + '% 판 주주 제외'].filter(Boolean);
+    return [d.cap && '상한 ' + d.cap + '주', d.hold && d.hold + '일 이상 보유', d.idle && d.idle + '일 미접속 제외',
+      d.soldMode && (d.soldMode === 'week' ? '최근 7일 ' : '직전 배당 이후 ') + d.soldPct + '% 판 주주 제외',
+      d.noShort && '최근 7일 숏 친 주주 제외', d.basis === 'avg' && '최근 30일 평균 주식 수 기준',
+      d.top && '보유 상위 ' + d.top + '%', d.floor && '최소 ' + d.floor.toLocaleString() + '원 보장'].filter(Boolean);
   }
 };
 // 안전한 DOM 생성: 모든 글자는 텍스트 노드로만 들어감
@@ -109,7 +111,7 @@ function tranche(s, d, qtyN) {
   const n = qtyN ?? (Number(holdings[s.id]) || 0), met = n > 0 && n >= d.min;
   return h('div', {className:'box' + (met ? ' met' : '')}, h('b', {}, d.name || '배당'),
     n > 0 && h('span', {className:'tag'}, met ? '✓ 받을 수 있음' : '✕ 못 받음'),
-    h('div', {}, [ALLOC[d.alloc], '최소 ' + d.min + '주' + (s.price ? ' (' + won(d.min * s.price) + ')' : ''), dayText(d), ...rules.extras(d)].map(chip)));
+    h('div', {}, [ALLOC[d.alloc], '최소 ' + d.min + '주' + (s.price ? ' (' + won(d.min * s.price) + ')' : ''), ...rules.extras(d)].map(chip), h('span', {className:'chip day' + (d.days.length ? '' : ' none-day')}, '📅 ' + dayText(d))));
 }
 function card(s, inDetail) {
   const click = inDetail ? {} : {tabIndex:0, role:'button', onclick:() => detail(s),
@@ -141,7 +143,7 @@ function listView(source) {
     f.tab = v; [...chips.children].forEach(c => c.classList.toggle('on', c === e.target)); draw(); }, 'pill' + (v ? '' : ' on'))));
   draw();
   return [h('div', {className:'panel'}, h('div', {className:'bar'}, input('q','종목 · 게임 이름 검색'),
-    pick('sort', [['name','가나다순'],['minD','최소 주식 많은순'],['minA','최소 주식 적은순'],['cutD','최소컷 가격 높은순'],['cutA','최소컷 가격 낮은순']], '정렬')),
+    pick('sort', [['name','가나다순'],['minD','최소 주식 많은순'],['minA','최소 주식 적은순'],['cutA','최소 배당컷 싼순'],['cutD','최소 배당컷 비싼순']], '정렬')),
     h('details', {}, h('summary', {}, '상세 필터'), h('div', {className:'bar'},
       pick('sector', [['','모든 게임'], ...[...new Set(stocks.map(s => s.sector))].map(x => [x,x])], '게임'),
       input('min','최소컷 가격부터(원)','number'), input('max','최소컷 가격까지(원)','number'))), chips), out];
