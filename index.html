@@ -72,7 +72,7 @@ const rules = {
   owned: s => Number(holdings[s.id]) > 0,
   can: s => rules.owned(s) && holdings[s.id] >= rules.min(s),
   extras(d) {
-    return [d.basis === 'avg' && '최근 30일 평균 주식 수 기준', d.hold && d.hold + '일 이상 보유', d.exclRecent && '최근 7일 내 매수분 제외',
+    return [d.basis === 'avg' && '최근 30일 평균 주식 수 기준', d.hold && d.hold + '일 이상 보유',
       d.top && '보유 상위 ' + d.top + '%', d.floor && '최소 ' + d.floor.toLocaleString() + '원 보장',
       d.cap && '계산 상한 ' + d.cap + '주', d.idle && d.idle + '일 미접속 제외', d.noShort && '최근 7일 숏 주주 제외',
       d.soldMode && (d.soldMode === 'week' ? '최근 7일 ' : '직전 배당 이후 ') + d.soldPct + '% 판 주주 제외'].filter(Boolean);
@@ -214,8 +214,7 @@ const FIELDS = [
   ['floor','최소 금액 보장',[[0,'없음'],[1000,'1천원'],[5000,'5천원'],[10000,'1만원'],[50000,'5만원']]],
   ['cap','계산 상한 (주, 0은 없음)'], ['idle','미접속 제외 기준',[[0,'없음'],[3,'3일'],[7,'7일'],[14,'14일']]],
   ['soldMode','판 주주 제외',[['','없음'],['week','최근 7일'],['last','직전 배당 이후']]],
-  ['soldPct','판 비율',[20,30,40,50].map(v => [v, v + '%'])],
-  ['exclRecent','최근 7일 안에 산 주식 빼기',true], ['noShort','최근 7일 숏 친 주주 제외',true]];
+  ['soldPct','판 비율',[20,30,40,50].map(v => [v, v + '%'])], ['noShort','최근 7일 숏 친 주주 제외',true]];
 function dividendForm(d = {}) {
   const get = {}, name = h('input', {value:d.name || '', maxLength:40, placeholder:'정기 배당'});
   const fields = FIELDS.map(([k, label, o]) => {
@@ -235,7 +234,7 @@ function dividendForm(d = {}) {
     h('div', {className:'form'}, h('label', {}, '배당 이름 (비우면 정기 배당)', name), at('alloc'), at('min'), at('cap')),
     group('배당 요일', h('div', {className:'bar checks'}, days.map((c, i) => h('label', {}, c, DAYS[i])))),
     group('받는 조건', grid('basis','hold','top','floor')),
-    group('제외 조건', grid('idle','soldMode','soldPct'), checks('exclRecent','noShort')),
+    group('제외 조건', grid('idle','soldMode','soldPct'), checks('noShort')),
     h('div', {className:'bar'}, btn('이 배당 빼기', () => { if (box.parentNode.children.length < 2) toast('배당은 1개 이상 필요합니다.'); else if (confirm('이 배당 입력을 뺄까요?')) box.remove(); }, 'danger')));
   box.read = () => ({name:name.value.trim() || '정기 배당', days:days.filter(c => c.checked).map(c => +c.value), ...Object.fromEntries(Object.entries(get).map(([k,g]) => [k, g()])), ...(get.alloc() === 'equal' && {cap:0})});
   return box;
