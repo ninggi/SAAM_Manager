@@ -42,6 +42,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);bor
 .cal{grid-template-columns:1fr}.cal .none{display:none}.day{min-height:0}.bar>input,.bar>select,.bar>label{flex:1 1 100%}.head .price{margin-left:0;width:100%}}
 .group{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}.group h4{margin:0;font-size:1.05rem}
 .checks label{display:flex;align-items:center;gap:4px;min-height:44px;margin-right:12px}
+input:focus::placeholder{color:transparent}
 </style></head><body>
 <header><h1 id="logo">사암 배당 매니저</h1><nav id="nav" aria-label="주 메뉴"></nav><button type="button" id="theme">다크 모드</button></header>
 <div class="sub" id="crumb" style="max-width:1080px;margin:16px auto 0;padding:0 clamp(12px,3vw,32px)"></div><main id="main" aria-live="polite">불러오는 중…</main><div id="toast" role="status"></div>
@@ -220,7 +221,7 @@ function dividendForm(d = {}) {
   const fields = FIELDS.map(([k, label, o]) => {
     let el;
     if (o === true) { el = h('input', {type:'checkbox', checked:!!d[k]}); get[k] = () => el.checked; }
-    else { el = o ? select(o, d[k] ?? o[0][0]) : h('input', {type:'number', min:0, value:d[k] ?? 0}); get[k] = () => el.value; }
+    else { el = o ? select(o, d[k] ?? o[0][0]) : h('input', {type:'number', min:0, value:d[k] || '', placeholder:'0'}); get[k] = () => el.value; }
     return h('label', {}, label, el);
   });
   const days = DAYS.map((t, i) => h('input', {type:'checkbox', value:i, checked:d.days?.includes(i)}));
@@ -256,7 +257,7 @@ function stockForm(s, label, send, withLink) {
   const hint = h('p', {className:'sub', role:'status'}), preview = h('div', {className:'panel'});
   const update = () => {
     const v = url.value.trim(), good = LINK.test(v);
-    hint.textContent = !withLink || !v ? '' : good ? '✓ 사암증권 링크 형식입니다.' : '⚠ 다른 링크는 사용할 수 없습니다. https://372.ro/숫자만 입력하세요.';
+    hint.textContent = !withLink || !v ? '' : good ? '' : '⚠ 다른 링크는 사용할 수 없습니다. https://372.ro/숫자만 입력하세요.';
     url.setAttribute('aria-invalid', String(!!v && !good));
     preview.replaceChildren(...[...divs.children].map(c => c.read()).map(d => {
       ['min','cap','hold','top','floor','idle','soldPct'].forEach(k => d[k] = +d[k]);
@@ -327,5 +328,7 @@ let taps = [];
 document.getElementById('logo').onclick = () => { taps = [...taps.filter(t => Date.now() - t < 2500), Date.now()]; if (taps.length >= 5) { taps = []; show('admin'); } };
 show(tab);
 api.list().then(d => { stocks = d; store.set('cache', d); if (tab !== '등록' && tab !== 'admin') show(tab); })
+  .catch(e => { if (!stocks.length) main.textContent = '불러오지 못했습니다. API_URL과 배포 설정을 확인하세요. ' + e.message; });
+</script></body></html>
   .catch(e => { if (!stocks.length) main.textContent = '불러오지 못했습니다. API_URL과 배포 설정을 확인하세요. ' + e.message; });
 </script></body></html>
