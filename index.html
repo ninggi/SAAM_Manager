@@ -43,8 +43,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);bor
 .group{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}.group h4{margin:0;font-size:1.05rem}
 .checks label{display:flex;align-items:center;gap:4px;min-height:44px;margin-right:12px}
 input:focus::placeholder{color:transparent}
-.chip.day{background:#6d28d9;border-color:#6d28d9;color:#fff;font-weight:800}
-.chip.day.none-day{background:transparent;border:1px dashed var(--line2);color:var(--sub)}
+.chip.weekly{background:#6d28d9;border-color:#6d28d9;color:#fff;font-weight:800}
+.chip.weekly.none-day{background:transparent;border:1px dashed var(--line2);color:var(--sub)}
 </style></head><body>
 <header><h1 id="logo">사암 배당 매니저</h1><nav id="nav" aria-label="주 메뉴"></nav><button type="button" id="theme">다크 모드</button></header>
 <div class="sub" id="crumb" style="max-width:1080px;margin:16px auto 0;padding:0 clamp(12px,3vw,32px)"></div><main id="main" aria-live="polite">불러오는 중…</main><div id="toast" role="status"></div>
@@ -111,7 +111,7 @@ function tranche(s, d, qtyN) {
   const n = qtyN ?? (Number(holdings[s.id]) || 0), met = n > 0 && n >= d.min;
   return h('div', {className:'box' + (met ? ' met' : '')}, h('b', {}, d.name || '배당'),
     n > 0 && h('span', {className:'tag'}, met ? '✓ 받을 수 있음' : '✕ 못 받음'),
-    h('div', {}, [ALLOC[d.alloc], '최소 ' + d.min + '주' + (s.price ? ' (' + won(d.min * s.price) + ')' : ''), ...rules.extras(d)].map(chip), h('span', {className:'chip day' + (d.days.length ? '' : ' none-day')}, '📅 ' + dayText(d))));
+    h('div', {}, [ALLOC[d.alloc], '최소 ' + d.min + '주' + (s.price ? ' (' + won(d.min * s.price) + ')' : ''), ...rules.extras(d)].map(chip), h('span', {className:'chip weekly' + (d.days.length ? '' : ' none-day')}, '📅 ' + dayText(d))));
 }
 function card(s, inDetail) {
   const click = inDetail ? {} : {tabIndex:0, role:'button', onclick:() => detail(s),
@@ -123,8 +123,10 @@ function card(s, inDetail) {
     inDetail && h('div', {className:'bar'}, h('a', {className:'link', href:'https://372.ro/' + encodeURIComponent(s.id), target:'_blank', rel:'noopener noreferrer'}, '사암증권에서 보기 ↗')));
 }
 // 목록: 탐색과 내 주식이 함께 사용
+const filters = {};
+let inDetail = null, lastLoad = Date.now();
 function listView(source) {
-  const f = {q:'', sector:'', tab:'', min:'', max:'', sort:'name'}, out = h('div', {className:'list'});
+  const f = filters[tab] ||= {q:'', sector:'', tab:'', min:'', max:'', sort:'name'}, out = h('div', {className:'list'});
   const sorts = {name:(a,b)=>a.name.localeCompare(b.name,'ko'), minD:(a,b)=>rules.min(b)-rules.min(a), minA:(a,b)=>rules.min(a)-rules.min(b),
     cutD:(a,b)=>rules.cut(b)-rules.cut(a), cutA:(a,b)=>rules.cut(a)-rules.cut(b)};
   const tabs = [['','전체', () => true], ...Object.entries(ALLOC).map(([k,t]) => [k, t, s => s.dividends.some(d => d.alloc === k)])];
@@ -137,19 +139,20 @@ function listView(source) {
     out.replaceChildren(...rows.map(s => card(s)));
     if (!rows.length) out.append(h('p', {className:'sub'}, '표시할 종목이 없습니다.'));
   };
-  const input = (k, placeholder, type='search') => named(h('input', {type, placeholder, oninput:e => { f[k] = e.target.value; draw(); }}), placeholder);
+  const input = (k, placeholder, type='search') => named(h('input', {type, placeholder, value:f[k], oninput:e => { f[k] = e.target.value; draw(); }}), placeholder);
   const pick = (k, opts, label) => named(select(opts, f[k], e => { f[k] = e.target.value; draw(); }), label);
   const chips = h('div', {className:'bar'}, tabs.map(([v, t, test]) => btn(t + ' (' + source().filter(test).length + ')', e => {
-    f.tab = v; [...chips.children].forEach(c => c.classList.toggle('on', c === e.target)); draw(); }, 'pill' + (v ? '' : ' on'))));
+    f.tab = v; [...chips.children].forEach(c => c.classList.toggle('on', c === e.target)); draw(); }, 'pill' + (v === f.tab ? ' on' : ''))));
   draw();
   return [h('div', {className:'panel'}, h('div', {className:'bar'}, input('q','종목 · 게임 이름 검색'),
     pick('sort', [['name','가나다순'],['minD','최소 주식 많은순'],['minA','최소 주식 적은순'],['cutA','최소 배당컷 싼순'],['cutD','최소 배당컷 비싼순']], '정렬')),
-    h('details', {}, h('summary', {}, '상세 필터'), h('div', {className:'bar'},
+    h('details', {open:!!(f.sector || f.min || f.max)}, h('summary', {}, '상세 필터'), h('div', {className:'bar'},
       pick('sector', [['','모든 게임'], ...[...new Set(stocks.map(s => s.sector))].map(x => [x,x])], '게임'),
       input('min','최소컷 가격부터(원)','number'), input('max','최소컷 가격까지(원)','number'))), chips), out];
 }
 async function detail(s) {
   const log = h('div', {}, '배당 기록을 불러오는 중');
+  inDetail = s.id;
   const page = h('section', {className:'panel'});
   main.replaceChildren(page);
   page.append(btn('← 목록으로', () => show(tab)), h('h2', {}, title(s)), card(s, true),
@@ -310,7 +313,7 @@ function admin() {
 // 새 화면은 여기에 등록
 const VIEWS = {'내 주식':mine, '탐색':() => listView(() => stocks), '달력':calendar, '등록':register};
 function show(name) {
-  tab = name;
+  tab = name; inDetail = null;
   document.getElementById('nav').replaceChildren(...Object.keys(VIEWS).map(n => { const b = btn(n, () => show(n), n === name ? 'on' : ''); if (n === name) b.ariaCurrent = 'page'; return b; }));
   document.getElementById('crumb').textContent = '사암증권 배당주 매니저 > ' + (name === 'admin' ? '관리자' : name);
   main.replaceChildren(h('section', {className:'panel' + (name === '탐색' ? ' explore' : '')}, h('h2', {}, name === 'admin' ? '관리자' : name), ...(name === 'admin' ? admin() : VIEWS[name]())));
@@ -324,6 +327,22 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyT') document.getElementById('theme').click();
   else if (e.key === 'Escape') show(tab);
 });
+const EVERY = 60000;   // 우리 서버만 확인 (사암증권 요청과 무관)
+async function autoRefresh() {
+  if (document.hidden || Date.now() - lastLoad < EVERY - 1000) return;
+  lastLoad = Date.now();
+  let next;
+  try { next = await api.list(); } catch { return; }
+  if (JSON.stringify(next) === JSON.stringify(stocks)) return;
+  // 입력 중이거나 등록·관리자 화면이면 방해하지 않음
+  if (tab === '등록' || tab === 'admin' || document.activeElement?.matches('input,select,textarea')) { lastLoad = 0; return; }
+  stocks = next; store.set('cache', stocks);
+  const y = scrollY, open = inDetail && stocks.find(x => x.id === inDetail);
+  open ? detail(open) : show(tab);
+  scrollTo(0, y);
+}
+setInterval(autoRefresh, 15000);
+document.addEventListener('visibilitychange', autoRefresh);
 let taps = [];
 document.getElementById('logo').onclick = () => { taps = [...taps.filter(t => Date.now() - t < 2500), Date.now()]; if (taps.length >= 5) { taps = []; show('admin'); } };
 show(tab);
