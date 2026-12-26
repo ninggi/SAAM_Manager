@@ -216,27 +216,11 @@ function mine() {
     preview.replaceChildren(...(x ? [h('b', {}, title(x) + ' ' + n + '주 · 평가액 ' + won(n * x.price)), ...x.dividends.map(d => tranche(x, d, n))] : [h('p', {}, '등록된 종목이 없습니다.')]));
   };
   check();
-  // 백업 코드: 종목번호.수량 (36진수)
-  const code = 'SAAM-' + Object.entries(holdings).map(([k, v]) => (+k).toString(36) + '.' + (+v).toString(36)).join('_');
-  const shown = named(h('input', {readOnly:true, value:code, hidden:true, onfocus:e => e.target.select()}), '내 백업 코드');
-  const out = btn('백업 코드 복사', async () => {
-    shown.hidden = false;
-    try { await navigator.clipboard.writeText(code); toast('백업 코드를 복사했습니다.'); }
-    catch { shown.focus(); toast('코드를 직접 복사해 주세요.'); }
-  });
-  out.disabled = !Object.keys(holdings).length;
-  const paste = named(h('input', {placeholder:'백업 코드 붙여넣기', autocomplete:'off'}), '백업 코드 붙여넣기');
-  const restore = btn('불러오기', () => {
-    const m = paste.value.trim().match(/^SAAM-((?:[0-9a-z]+\.[0-9a-z]+_?)+)$/);
-    if (!m) { toast('올바른 백업 코드가 아닙니다.'); return; }
-    if (confirm('지금 목록을 백업 코드의 내용으로 바꿀까요?'))
-      set(Object.fromEntries(m[1].split('_').filter(Boolean).map(p => p.split('.').map(x => parseInt(x, 36))).filter(([k, v]) => k > 0 && v > 0)));
-  });
   const stat = (label, n, cls = '') => h('div', {className:'card ' + cls}, h('div', {className:'sub'}, label), h('div', {className:'big'}, n + '개'));
   return [h('div', {className:'stats'}, stat('보유 종목', owned().length), stat('✕ 못 받음', owned().length - can, 'warn'), stat('✓ 받을 수 있음', can, 'ok')),
     h('div', {className:'form'}, pickS, h('label', {}, '보유량 (0이면 삭제)', qty)), h('div', {className:'bar'}, ok), preview,
     ...(owned().length ? listView(owned) : [h('p', {}, '아직 보유 종목이 없습니다. 위에서 종목과 보유량을 저장하세요.')]),
-    importBox, h('h3', {}, '백업'), h('div', {className:'bar'}, out, shown), h('div', {className:'bar'}, paste, restore)];
+    importBox];
 }
 let month = new Date(), onlyMine = false;
 let picked = 0;
