@@ -59,6 +59,19 @@ main{padding:8px 10px 96px}#crumb{display:none}main>.panel{background:none;borde
 .results button{display:block;width:100%;text-align:left;margin-top:6px}.form{align-items:start}
 #main textarea{width:100%}
 .need{color:var(--warn);font-weight:800;margin-top:4px}
+.chip.add{background:var(--oksoft);border-color:var(--okline);font-weight:800}.chip.del{color:var(--bad);text-decoration:line-through}
+.change{border:2px solid var(--line2);border-radius:10px;padding:10px;margin:8px 0}h4{margin:12px 0 4px}
+.okline{color:var(--ok);font-weight:800;margin-top:4px}
+.box summary{font-size:.9rem;min-height:36px;padding:6px 0}
+.todaybox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--soft);border:2px solid var(--pink);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.empty{text-align:center}
+.skeleton i{display:block;height:18px;border-radius:8px;background:var(--line);margin:10px 0;animation:blink 1.2s infinite alternate}.skeleton i:first-child{width:40%}.skeleton i:nth-child(2){width:70%}@keyframes blink{to{opacity:.4}}
+button.up{position:fixed;right:16px;bottom:90px;z-index:8;border-radius:99px;width:52px;height:52px;font-size:1.3rem}
+.day{cursor:pointer}.day.sel{border:2px solid var(--pink)}.day.none .num{color:var(--sub);opacity:.6}.more{display:block;font-size:.75rem;color:var(--sub);margin-top:2px}
+.events button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agenda{display:block}.agenda details button,.agenda>button{display:block;width:100%;text-align:left;margin-top:8px}.agenda button.mine{background:var(--oksoft);border-color:var(--okline)}
+@media(min-width:768px){.day{height:144px;overflow:hidden}.day .events button{min-height:30px;padding:2px 6px;margin-top:4px;line-height:1.3}}
+@media(prefers-reduced-motion:reduce){.skeleton i{animation:none}}
 </style></head><body>
 <header><h1 id="logo">사암 배당 매니저</h1><nav id="nav" aria-label="주 메뉴"></nav><button type="button" id="theme">다크 모드</button></header>
 <div class="sub" id="crumb" style="max-width:1080px;margin:16px auto 0;padding:0 clamp(12px,3vw,32px)"></div><main id="main" aria-live="polite">불러오는 중…</main><div id="toast" role="status"></div>
@@ -123,11 +136,18 @@ const title = s => s.name;
 // 목록: 탐색과 내 주식이 함께 사용
 const chip = t => h('span', {className:'chip'}, t);
 const dayText = d => d.days.length ? '매주 ' + d.days.map(x => DAYS[x]).join('·') + '요일' : '요일 미정';
-function tranche(s, d, qtyN) {
+const stop = e => e.stopPropagation();
+function conditions(s, d, expanded) {
+  const base = [ALLOC[d.alloc], d.min && '최소 ' + d.min + '주' + (s.price ? ' (' + won(d.min * s.price) + ')' : '')].filter(Boolean);
+  const rest = rules.extras(d), day = h('span', {className:'chip weekly' + (d.days.length ? '' : ' none-day')}, '📅 ' + dayText(d));
+  if (expanded) return h('div', {}, [...base, ...rest].map(chip), day);
+  return h('div', {}, base.map(chip), day, rest.length > 0 && h('details', {onclick:stop, onkeydown:stop}, h('summary', {}, '조건 ' + rest.length + '개'), rest.map(chip)));
+}
+function tranche(s, d, qtyN, expanded) {
   const n = qtyN ?? (Number(holdings[s.id]) || 0), met = n > 0 && n >= d.min;
   return h('div', {className:'box' + (met ? ' met' : '')}, h('b', {}, d.name || '배당'),
     n > 0 && h('span', {className:'tag'}, met ? '✓ 받을 수 있음' : '✕ 못 받음'),
-    h('div', {}, [ALLOC[d.alloc], '최소 ' + d.min + '주' + (s.price ? ' (' + won(d.min * s.price) + ')' : ''), ...rules.extras(d)].map(chip), h('span', {className:'chip weekly' + (d.days.length ? '' : ' none-day')}, '📅 ' + dayText(d))));
+    conditions(s, d, expanded));
 }
 function card(s, inDetail) {
   const click = inDetail ? {} : {tabIndex:0, role:'button', onclick:() => detail(s),
@@ -135,21 +155,33 @@ function card(s, inDetail) {
   return h('div', {...click, className:'card' + (rules.owned(s) ? ' owned' : '')},
     h('div', {className:'head'}, h('b', {}, title(s)), h('span', {className:'tag'}, s.sector),
       h('span', {className:'tag'}, rules.owned(s) ? '보유 ' + holdings[s.id] + '주' + collateralText(s.id) : '미보유'), h('span', {className:'price'}, won(s.price))),
-    h('div', {className:'sub'}, recentText(s.recent)),
-    rules.need(s) > 0 && h('div', {className:'need'}, rules.need(s) + '주 더 필요 · 약 ' + won(rules.need(s) * s.price)),
-    s.dividends.map(d => tranche(s, d)),
+    rules.need(s) > 0 ? h('div', {className:'need'}, rules.need(s) + '주 더 필요 · 약 ' + won(rules.need(s) * s.price)) : h('div', {className:'okline'}, '✓ 받을 수 있음'),
+    h('div', {className:'sub'}, [recentText(s.recent), s.checked && '가격 ' + agoText(s.checked)].filter(Boolean).join(' · ')),
+    s.dividends.map(d => tranche(s, d, undefined, inDetail)),
     h('div', {className:'bar', onclick:e => e.stopPropagation(), onkeydown:e => e.stopPropagation()},
       favButton(s, inDetail), tab === '내 주식' && !inDetail && btn('✎ 수량 수정', () => editQty(s))),
     inDetail && h('div', {className:'bar'}, h('a', {className:'link', href:'https://372.ro/' + encodeURIComponent(s.id), target:'_blank', rel:'noopener noreferrer'}, '사암증권에서 보기 ↗')));
 }
 // 목록: 탐색과 내 주식이 함께 사용
+let loaded = false;
 const filters = {};
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+function found(text, query) {
+  const t = text.replace(/\s/g, '').toLowerCase(), q = query.replace(/\s/g, '').toLowerCase();
+  if (!/^[ㄱ-ㅎ]+$/.test(q)) return t.includes(q);
+  return [...t].map(c => { const n = c.charCodeAt(0) - 0xAC00; return n >= 0 && n < 11172 ? CHO[Math.floor(n / 588)] : c; }).join('').includes(q);
+}
 let fav = new Set(store.get('fav', []));
 function recentText(r) {
   if (!r?.last) return '배당 기록 없음';
   const day = v => new Date(v).setHours(0, 0, 0, 0);
   const ago = Math.max(0, Math.round((day(Date.now()) - day(r.last.slice(0, 10) + 'T00:00:00')) / 86400000));
   return '마지막 배당 ' + (ago ? ago + '일 전' : '오늘') + ' · ' + (r.n ? '30일간 ' + r.n + '회' : '30일간 없음');
+}
+function agoText(at) {
+  if (!at) return '';
+  const m = Math.max(0, Math.round((Date.now() - at) / 60000));
+  return (m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전') + ' 확인';
 }
 function favButton(s, inDetail) {
   const on = fav.has(s.id);
@@ -166,17 +198,17 @@ let editQty = null;
 let inDetail = null, lastLoad = Date.now();
 function listView(source) {
   const f = filters[tab] ||= {q:'', sector:'', tab:'', min:'', max:'', sort:'name'}, out = h('div', {className:'list'});
-  const sorts = {need:(a,b)=>(rules.need(a) * a.price || Infinity) - (rules.need(b) * b.price || Infinity),
-    name:(a,b)=>a.name.localeCompare(b.name,'ko'), minD:(a,b)=>rules.min(b)-rules.min(a), minA:(a,b)=>rules.min(a)-rules.min(b),
+  const sorts = {name:(a,b)=>a.name.localeCompare(b.name,'ko'), minD:(a,b)=>rules.min(b)-rules.min(a), minA:(a,b)=>rules.min(a)-rules.min(b),
     cutD:(a,b)=>rules.cut(b)-rules.cut(a), cutA:(a,b)=>rules.cut(a)-rules.cut(b)};
   const tabs = [['','전체', () => true], ...Object.entries(ALLOC).map(([k,t]) => [k, t, s => s.dividends.some(d => d.alloc === k)])];
   const count = h('div', {className:'cap', role:'status'});
   tabs.splice(1, 0, ['fav', '♥ 관심', s => fav.has(s.id)]);
   const draw = () => {
-    const rows = source().filter(s => (s.name + s.sector).toLowerCase().includes(f.q.toLowerCase())
+    const rows = source().filter(s => found(s.name + s.sector, f.q)
       && (!f.sector || s.sector === f.sector) && tabs.find(t => t[0] === f.tab)[2](s)
       && (f.min === '' || rules.cut(s) >= +f.min) && (f.max === '' || rules.cut(s) <= +f.max)).sort(sorts[f.sort]);
     count.textContent = '결과 ' + rows.length + '개';
+    if (!loaded && !source().length) { out.replaceChildren(...[1, 2, 3].map(() => h('div', {className:'card skeleton'}, h('i'), h('i'), h('i')))); return; }
     out.replaceChildren(...rows.map(s => card(s)));
     if (!rows.length) out.append(h('p', {className:'sub'}, '표시할 종목이 없습니다.'));
   };
@@ -186,7 +218,7 @@ function listView(source) {
     f.tab = v; [...chips.children].forEach(c => c.classList.toggle('on', c === e.target)); draw(); }, 'pill' + (v === f.tab ? ' on' : ''))));
   draw();
   return [h('div', {className:'panel'}, h('div', {className:'bar'}, input('q','종목 · 게임 이름 검색'),
-    pick('sort', [['name','가나다순'],['need','컷까지 적게 드는순'],['minD','최소 주식 많은순'],['minA','최소 주식 적은순'],['cutA','최소 배당컷 싼순'],['cutD','최소 배당컷 비싼순']], '정렬')),
+    pick('sort', [['name','가나다순'],['minD','최소 주식 많은순'],['minA','최소 주식 적은순'],['cutA','최소 배당컷 싼순'],['cutD','최소 배당컷 비싼순']], '정렬'), btn('필터 초기화', () => { delete filters[tab]; const y = scrollY; show(tab); scrollTo(0, y); })),
     h('details', {open:!!(f.sector || f.min || f.max)}, h('summary', {}, '상세 필터'), h('div', {className:'bar'},
       pick('sector', [['','모든 게임'], ...[...new Set(stocks.map(s => s.sector))].map(x => [x,x])], '게임'),
       input('min','최소컷 가격부터(원)','number'), input('max','최소컷 가격까지(원)','number'))), chips), out];
@@ -194,6 +226,7 @@ function listView(source) {
 async function detail(s) {
   const log = h('div', {}, '배당 기록을 불러오는 중');
   inDetail = s.id;
+  if (location.hash !== '#stock-' + s.id) history.pushState(null, '', '#stock-' + s.id);
   const page = h('section', {className:'panel'});
   main.replaceChildren(page);
   page.append(btn('← 목록으로', () => show(tab)), h('h2', {}, title(s)), card(s, true),
@@ -203,7 +236,7 @@ async function detail(s) {
     const list = await api.history(s.id);
     log.replaceChildren(...list.map(x => h('div', {className:'card'}, h('b', {}, won(x.net) + ', ' + x.count + '명'),
       h('div', {className:'sub'}, x.at + ' / ' + allocName(x)),
-      h('div', {className:'sub'}, ['최소 ' + x.min + '주', ...rules.extras({...x, basis:x.avg ? 'avg' : '', soldMode:x.sold ? (x.since ? 'last' : 'week') : '', soldPct:x.sold})].join(', ')),
+      h('div', {className:'sub'}, [x.min && '최소 ' + x.min + '주', ...rules.extras({...x, basis:x.avg ? 'avg' : '', soldMode:x.sold ? (x.since ? 'last' : 'week') : '', soldPct:x.sold})].filter(Boolean).join(', ')),
       h('div', {}, x.memo || ''))));
     if (!list.length) log.textContent = '최근 배당 기록이 없습니다.';
   } catch (e) { log.replaceChildren('기록을 불러오지 못했습니다. ' + e.message + ' ', btn('다시 시도', () => detail(s))); }
@@ -219,7 +252,7 @@ function mine() {
   const pickS = h('div', {}, h('label', {}, '종목', find), results);
   pickS.value = '';
   const matches = () => { const q = find.value.replace(/\s/g, '').toLowerCase();
-    return q ? stocks.filter(x => (x.name + x.sector).replace(/\s/g, '').toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'ko')) : []; };
+    return q ? stocks.filter(x => found(x.name + x.sector, q)).sort((a, b) => a.name.localeCompare(b.name, 'ko')) : []; };
   const choose = x => { pickS.value = String(x.id); find.value = x.name; results.replaceChildren(); qty.value = holdings[x.id] || ''; check(); qty.focus(); };
   find.oninput = () => {
     pickS.value = ''; check();
@@ -240,10 +273,10 @@ function mine() {
   };
   check();
   const stat = (label, n, cls = '') => h('div', {className:'card ' + cls}, h('div', {className:'sub'}, label), h('div', {className:'big'}, n + '개'));
-  return [h('div', {className:'stats'}, stat('보유 종목', owned().length), stat('✕ 못 받음', owned().length - can, 'warn'), stat('✓ 받을 수 있음', can, 'ok')),
+  return [importBox, h('div', {className:'stats'}, stat('보유 종목', owned().length), stat('✕ 못 받음', owned().length - can, 'warn'), stat('✓ 받을 수 있음', can, 'ok')),
     h('div', {className:'form'}, pickS, h('label', {}, '보유량 (0이면 삭제)', qty)), h('div', {className:'bar'}, ok), preview,
-    ...(owned().length ? listView(owned) : [h('p', {}, '아직 보유 종목이 없습니다. 위에서 종목과 보유량을 저장하세요.')]),
-    importBox];
+    ...(owned().length ? listView(owned) : [h('div', {className:'card empty'}, h('p', {}, '아직 보유한 배당주가 없습니다. 위에서 직접 입력하거나 한 번에 가져오세요.'),
+      btn('포트폴리오 가져오기', () => { importBox.open = true; importBox.querySelector('textarea').focus(); }, 'primary'))])];
 }
 let month = new Date(), onlyMine = false;
 let picked = 0;
@@ -252,22 +285,27 @@ function calendar() {
   const today = now.getFullYear() === y && now.getMonth() === m ? now.getDate() : 0;
   const sel = picked && picked <= last ? picked : today || 1;
   const go = n => { month = new Date(y, m+n, 1); picked = 0; show('달력'); }, list = stocks.filter(s => !onlyMine || rules.owned(s));
-  // 종목당 한 번만, 이름만 표시
-  const events = d => { const w = new Date(y, m, d).getDay(); return list.filter(s => s.dividends.some(x => x.days.includes(w)))
-    .map(s => btn((rules.owned(s) ? '✓ ' : '') + s.name, () => detail(s), rules.owned(s) ? 'mine' : '')); };
+  const on = d => { const w = new Date(y, m, d).getDay(); return list.filter(s => s.dividends.some(x => x.days.includes(w)))
+    .sort((a, b) => rules.owned(b) - rules.owned(a) || a.name.localeCompare(b.name, 'ko')); };
+  const link = s => btn((rules.owned(s) ? '✓ ' : '') + s.name, e => { e.stopPropagation(); detail(s); }, rules.owned(s) ? 'mine' : '');
+  const pickDay = d => { picked = d; const at = scrollY; show('달력'); scrollTo(0, at); };
   const cells = [...Array(first)].map(() => h('div'));
   for (let d = 1; d <= last; d++) {
-    const items = events(d), n = items.length, mine = items.some(e => e.className === 'mine');
-    const num = btn(String(d), () => { picked = d; show('달력'); }, 'num');
-    if (n) num.append(h('span', {className:'count' + (mine ? ' mine' : '')}, n + '개'));
-    num.setAttribute('aria-label', (m+1) + '월 ' + d + '일, 배당 ' + n + '개');
-    cells.push(h('div', {className:'day' + (d === today ? ' today' : '') + (d === sel ? ' sel' : '')}, num, h('div', {className:'events'}, items)));
+    const items = on(d), n = items.length;
+    const num = btn(String(d), e => { e.stopPropagation(); pickDay(d); }, 'num');
+    if (n) num.append(h('span', {className:'count' + (items.some(rules.owned) ? ' mine' : '')}, n + '개'));
+    num.setAttribute('aria-label', (m+1) + '월 ' + d + '일, 배당 종목 ' + n + '개');
+    cells.push(h('div', {className:'day' + (d === today ? ' today' : '') + (d === sel ? ' sel' : '') + (n ? '' : ' none'), onclick:() => pickDay(d)},
+      num, h('div', {className:'events'}, items.slice(0, 2).map(link), n > 2 && h('span', {className:'more'}, '+' + (n - 2) + '개 더'))));
   }
-  const chosen = events(sel);
+  const chosen = on(sel), mineList = chosen.filter(rules.owned), others = chosen.filter(s => !rules.owned(s));
   return [h('div', {className:'calhead'}, named(btn('‹', () => go(-1)), '이전 달'), h('b', {}, y + '년 ' + (m+1) + '월'), named(btn('›', () => go(1)), '다음 달')),
     h('div', {className:'bar'}, btn(onlyMine ? '✓ 내 보유 종목만' : '모든 종목', () => { onlyMine = !onlyMine; show('달력'); }, 'pill' + (onlyMine ? ' on' : ''))),
     h('div', {className:'cal'}, DAYS.map(t => h('div', {className:'dow'}, t)), cells),
-    h('div', {className:'agenda'}, h('h3', {}, (m+1) + '월 ' + sel + '일 (' + DAYS[new Date(y, m, sel).getDay()] + ')'), chosen.length ? chosen : h('p', {className:'sub'}, '배당이 없는 날입니다.'))];
+    h('div', {className:'agenda'}, h('h3', {}, (m+1) + '월 ' + sel + '일 (' + DAYS[new Date(y, m, sel).getDay()] + ')'),
+      !chosen.length && h('p', {className:'sub'}, '배당이 없는 날입니다.'),
+      mineList.length > 0 && [h('h4', {}, '내 보유 종목'), ...mineList.map(link)],
+      others.length > 0 && h('details', {open:!mineList.length && others.length <= 5}, h('summary', {}, '다른 종목 ' + others.length + '개 보기'), others.map(link)))];
 }
 // 입력 항목 정의: 항목 추가는 여기와 서버 검증에만
 const pct = v => [v, v ? '상위 ' + v + '%' : '제한 없음'];
@@ -315,7 +353,12 @@ function stockForm(s, label, send, withLink) {
     const bad = withLink && !data.name ? [name, '종목 이름을 입력하세요.'] : withLink && !LINK.test(data.url) ? [url, '링크는 https://372.ro/숫자 형식으로 입력하세요.'] : null;
     if (bad) { msg.textContent = '⚠ ' + bad[1]; bad[0]?.focus(); return; }
     go.disabled = true; go.textContent = '처리 중…';
-    try { await send(data); msg.textContent = '✓ 완료했습니다.'; toast('완료했습니다.'); }
+    try {
+      const r = await send(data);
+      msg.textContent = r?.auto ? '✓ 배당 기록과 일치해 바로 등록했습니다.' : withLink ? '✓ 신청했습니다. 관리자가 확인하면 반영됩니다.' : '✓ 저장했습니다.';
+      toast(msg.textContent);
+      if (r?.auto) api.list().then(x => { stocks = x; store.set('cache', x); }).catch(() => {});
+    }
     catch (e) { msg.textContent = '⚠ ' + e.message; go.disabled = false; }
     go.textContent = label;
   }, 'primary');
@@ -326,7 +369,7 @@ function stockForm(s, label, send, withLink) {
     url.setAttribute('aria-invalid', String(!!v && !good));
     preview.replaceChildren(...[...divs.children].map(c => c.read()).map(d => {
       ['min','cap','hold','top','floor','idle','soldPct'].forEach(k => d[k] = +d[k]);
-      return tranche({id:'', price:s?.price || 0}, d, 0);
+      return tranche({id:'', price:s?.price || 0}, d, 0, true);
     }));
   };
   const root = h('div', {oninput:update, onchange:update, onclick:update}, h('div', {className:'form'}, withLink && [h('label', {}, '종목 이름 (필수)', name), h('label', {}, '종목 링크 (필수)', url)], !withLink && h('label', {}, '이격/의상 이름 (관리용)', outfit)), hint, divs,
@@ -353,24 +396,102 @@ function register() {
   return [h('h3', {}, '새 종목 등록'), stockForm(null, '등록 신청', send, true), h('h3', {}, '등록된 종목 수정 신청'),
     h('div', {className:'bar'}, named(h('input', {type:'search', placeholder:'종목 · 게임 검색', oninput:e => find(e.target.value)}), '수정할 종목 검색')), list];
 }
+let adminRows = null, adminTab = '', adminQ = '';
+const KIND = {add:'등록 신청', edit:'수정 신청', auto:'자동 승인', done:'등록된 종목'};
+const divChips = d => [ALLOC[d.alloc], d.min && '최소 ' + d.min + '주', ...rules.extras(d), d.days.length ? '매주 ' + d.days.map(x => DAYS[x]).join('·') : '요일 미정'].filter(Boolean);
+const FIELD_TEXT = {
+  '배당 이름': d => d.name, '나누는 방법': d => ALLOC[d.alloc], '최소 주식': d => d.min ? d.min + '주' : '없음', '계산 상한': d => d.cap ? d.cap + '주' : '없음',
+  '보유 기간': d => d.hold ? d.hold + '일' : '없음', '미접속 제외': d => d.idle ? d.idle + '일' : '없음',
+  '판 주주 제외': d => d.soldMode ? (d.soldMode === 'week' ? '최근 7일 ' : '직전 배당 이후 ') + d.soldPct + '%' : '없음',
+  '숏 주주 제외': d => d.noShort ? '최근 ' + (d.noShort === true ? 7 : d.noShort) + '일' : '없음', '주식 수 기준': d => d.basis === 'avg' ? '30일 평균' : '지금 보유',
+  '보유 상위': d => d.top ? d.top + '%' : '없음', '최소 금액': d => d.floor ? won(d.floor) : '없음',
+  '배당 요일': d => d.days.length ? d.days.map(x => DAYS[x]).join('·') : '미정'};
+const full = list => list.map(d => h('div', {className:'box'}, h('b', {}, d.name), h('div', {}, divChips(d).map(t => h('span', {className:'chip'}, t)))));
+// 바뀐 항목만 '이전 → 이후'로 보여줌
+function changes(now, before) {
+  const rest = [...before], unmatched = [], pairs = [];
+  now.forEach(d => { const k = rest.findIndex(o => o.name === d.name); k < 0 ? unmatched.push(d) : pairs.push([rest.splice(k, 1)[0], d]); });
+  unmatched.forEach(d => pairs.push([rest.shift(), d]));
+  const out = pairs.flatMap(([a, b]) => {
+    if (!a) return [h('div', {className:'change'}, h('span', {className:'chip add'}, '새 배당 추가'), full([b]))];
+    const diff = Object.entries(FIELD_TEXT).filter(([, f]) => f(a) !== f(b));
+    return diff.length ? [h('div', {className:'change'}, h('b', {}, b.name), diff.map(([label, f]) =>
+      h('div', {}, label + ': ', h('span', {className:'chip del'}, f(a)), ' → ', h('span', {className:'chip add'}, f(b)))))] : [];
+  });
+  out.push(...rest.map(d => h('div', {className:'change'}, h('span', {className:'chip del'}, '삭제되는 배당: ' + d.name))));
+  return h('div', {}, h('h4', {}, '바뀐 점'), out.length ? out : h('p', {className:'sub'}, '바뀐 내용이 없습니다.'),
+    h('details', {}, h('summary', {}, '바뀐 뒤 전체 내용'), full(now)));
+}
 function admin() {
-  const out = h('div'), pass = h('input', {type:'password', placeholder:'관리자 비밀번호', value:pw});
-  const run = async body => {
-    pw = pass.value;
+  const out = h('div'), list = h('div'), msg = h('p', {role:'status'});
+  const run = async (body = {}) => {
+    msg.textContent = '처리 중…';
     const rows = await api.post({action:'admin', op:'list', ...body, pw});
+    adminRows = rows; msg.textContent = '';
+    checkHealth();
     if (body.op) api.list().then(d => { stocks = d; store.set('cache', d); }).catch(() => {});
-    const summary = r => r.dividends.map(d => [d.name, ALLOC[d.alloc], '최소 ' + d.min + '주', ...d.days.map(x => DAYS[x]), ...rules.extras(d)].join(' / ')).join(' | ');
-    out.replaceChildren(...rows.map(r => {
-      const edit = h('div'), old = r.status === 'pending' && rows.find(x => x.status === 'approved' && x.id === r.id);
-      const act = op => async () => { if (op === 'delete' && !confirm(title(r) + ' 삭제할까요?')) return; try { await run({op, key:r.key}); } catch (e) { alert(e.message); } };
-      return h('div', {className:'card'}, h('b', {}, title(r)), h('span', {className:'tag'}, old ? '수정 신청' : r.status === 'pending' ? '등록 신청' : '등록됨'),
-        old && h('div', {className:'sub'}, '현재: ' + summary(old)),
-        h('div', {}, (old ? '변경: ' : '') + summary(r)),
-        h('div', {className:'bar'}, r.status === 'pending' && btn(old ? '수정 수락' : '허용', act('approve'), 'primary'), 
-          btn('정보 수정', () => edit.replaceChildren(stockForm(r, '수정 저장', b => run({op:'update', key:r.key, outfit:b.outfit, dividends:b.dividends})))), btn(r.status === 'approved' ? '삭제' : '반려', act('delete'), 'danger')), edit);
-    }));
+    draw();
   };
-  return [h('div', {className:'bar'}, pass, btn('불러오기', () => run({}).catch(e => out.textContent = e.message), 'primary')), out];
+  const fail = e => { msg.textContent = '⚠ ' + e.message; };
+  const kindOf = r => r.status === 'approved' ? (r.auto ? 'auto' : 'done') : adminRows.some(x => x.status === 'approved' && x.id === r.id) ? 'edit' : 'add';
+  const card = r => {
+    const kind = kindOf(r), edit = h('div');
+    const old = kind === 'edit' ? adminRows.find(x => x.status === 'approved' && x.id === r.id) : kind === 'auto' && r.prev ? {dividends:r.prev} : null;
+    const act = (op, ask, done) => async e => {
+      if (ask && !confirm(r.name + ' ' + ask)) return;
+      e.target.disabled = true;
+      try { await run({op, key:r.key}); toast(r.name + ' ' + done); } catch (err) { e.target.disabled = false; fail(err); }
+    };
+    const toggle = () => edit.firstChild ? edit.replaceChildren()
+      : edit.replaceChildren(stockForm(r, '수정 저장', async b => { await run({op:'update', key:r.key, outfit:b.outfit, dividends:b.dividends}); toast(r.name + ' 저장했습니다.'); }));
+    return h('div', {className:'card'},
+      h('div', {className:'head'}, h('b', {}, r.name), h('span', {className:'tag'}, r.sector), h('span', {className:'price'}, won(r.price))),
+      h('a', {href:'https://372.ro/' + encodeURIComponent(r.id), target:'_blank', rel:'noopener noreferrer', className:'link'}, '사암증권에서 확인 ↗'),
+      kind === 'auto' && h('p', {className:'sub'}, '배당 기록과 일치해 ' + (old ? '수정이' : '등록이') + ' 자동으로 반영됐습니다. 배당 이름을 확인해 주세요.'),
+      old ? changes(r.dividends, old.dividends) : full(r.dividends),
+      h('div', {className:'bar'},
+        (kind === 'add' || kind === 'edit') && btn(old ? '✓ 수정 수락' : '✓ 승인', act('approve', '', old ? '수정을 반영했습니다.' : '등록했습니다.'), 'primary'),
+        kind === 'auto' && btn('✓ 확인 완료', act('ack', '', '확인했습니다.'), 'primary'),
+        kind === 'auto' && old && btn('이전으로 되돌리기', act('revert', '수정을 취소하고 이전 내용으로 되돌릴까요?', '되돌렸습니다.')),
+        btn('내용 고치기', toggle),
+        btn(kind === 'done' || kind === 'auto' ? '삭제' : '반려', act('delete', kind === 'done' || kind === 'auto' ? '종목을 삭제할까요?' : '신청을 반려할까요?', kind === 'done' || kind === 'auto' ? '삭제했습니다.' : '반려했습니다.'), 'danger')),
+      edit);
+  };
+  const state = h('div', {role:'status'});
+  const checkHealth = async () => {
+    try {
+      const x = await api.post({action:'admin', op:'health', pw}), old = (at, limit) => !at || Date.now() - at > limit;
+      const warn = [x.paused && '수집이 중지된 상태입니다.',
+        (x.priceError || old(x.priceAt, 30 * 60000)) && '가격 수집 이상 · 마지막 성공 ' + (agoText(x.priceAt) || '없음') + (x.priceError ? ' · ' + x.priceError : ''),
+        (x.historyError || old(x.historyAt, 36 * 3600000)) && '배당 기록 수집 이상 · 마지막 성공 ' + (agoText(x.historyAt) || '없음') + (x.historyError ? ' · ' + x.historyError : '')].filter(Boolean);
+      state.replaceChildren(...warn.map(t => h('p', {className:'need'}, '⚠ ' + t)));
+    } catch {}
+  };
+  const draw = () => {
+    if (!adminRows) return login();
+    const count = k => adminRows.filter(r => kindOf(r) === k).length;
+    if (!adminTab) adminTab = Object.keys(KIND).find(count) || 'add';
+    const drawList = () => {
+      const rows = adminRows.filter(r => kindOf(r) === adminTab && found(r.name + r.sector, adminQ));
+      if (adminTab === 'done') rows.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      list.replaceChildren(...rows.map(card));
+      if (!rows.length) list.append(h('p', {className:'sub'}, adminQ ? '검색 결과가 없습니다.' : KIND[adminTab] + '이(가) 없습니다.'));
+    };
+    out.replaceChildren(
+      h('div', {className:'bar'}, Object.entries(KIND).map(([k, t]) => btn(t + ' ' + count(k), () => { adminTab = k; draw(); }, 'pill' + (k === adminTab ? ' on' : '')))),
+      h('div', {className:'bar'}, named(h('input', {type:'search', value:adminQ, placeholder:'종목 · 게임 검색', oninput:e => { adminQ = e.target.value; drawList(); }}), '관리 종목 검색'),
+        btn('새로고침', () => run().catch(fail)), btn('잠그기', () => { pw = ''; adminRows = null; adminTab = adminQ = ''; state.replaceChildren(); draw(); })),
+      list);
+    drawList();
+  };
+  const login = () => {
+    const pass = h('input', {type:'password', placeholder:'관리자 비밀번호', autocomplete:'current-password', onkeydown:e => { if (e.key === 'Enter') go.click(); }});
+    const go = btn('들어가기', async () => { pw = pass.value; go.disabled = true; try { await run(); } catch (e) { fail(e); go.disabled = false; } }, 'primary');
+    out.replaceChildren(h('div', {className:'bar'}, named(pass, '관리자 비밀번호'), go));
+  };
+  draw();
+  if (adminRows) run().catch(fail);
+  return [msg, state, out];
 }
 // 사암증권 '내 투자' 화면에서 복사한 글 해석: '보유액' 줄의 바로 윗줄이 종목 이름
 function parsePortfolio(text) {
@@ -446,11 +567,22 @@ function announce() {
 }
 // 새 화면은 여기에 등록
 const VIEWS = {'내 주식':mine, '탐색':() => listView(() => stocks), '달력':calendar, '등록':register};
+const SLUG = {'내 주식':'my', '탐색':'explore', '달력':'calendar', '등록':'register'};
+function todayBox() {
+  const w = new Date().getDay(), list = stocks.filter(s => rules.owned(s) && s.dividends.some(d => d.days.includes(w)));
+  return list.length > 0 && h('div', {className:'todaybox'}, h('b', {}, '오늘의 배당'), list.map(s => btn(s.name, () => detail(s))));
+}
+function route() {
+  const hash = location.hash.slice(1), s = hash.startsWith('stock-') && stocks.find(x => x.id === hash.slice(6));
+  if (s) detail(s); else show(Object.keys(SLUG).find(k => SLUG[k] === hash) || '탐색');
+}
+addEventListener('popstate', route);
 function show(name) {
   tab = name; inDetail = null;
+  if (SLUG[name]) history.replaceState(null, '', '#' + SLUG[name]);
   document.getElementById('nav').replaceChildren(...Object.keys(VIEWS).map(n => { const b = btn(n, () => show(n), n === name ? 'on' : ''); if (n === name) b.ariaCurrent = 'page'; return b; }));
   document.getElementById('crumb').textContent = '사암증권 배당주 매니저 > ' + (name === 'admin' ? '관리자' : name);
-  main.replaceChildren(h('section', {className:'panel' + (name === '탐색' ? ' explore' : '')}, h('h2', {}, name === 'admin' ? '관리자' : name), ...(name === 'admin' ? admin() : VIEWS[name]())));
+  main.replaceChildren(h('section', {className:'panel' + (name === '탐색' ? ' explore' : '')}, h('h2', {}, name === 'admin' ? '관리자' : name), (name === '탐색' || name === '내 주식') && todayBox() || '', ...(name === 'admin' ? admin() : VIEWS[name]())));
 }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
@@ -482,7 +614,17 @@ const enter = () => api.enter().then(apply).catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) enter(); });
 let taps = [];
 document.getElementById('logo').onclick = () => { taps = [...taps.filter(t => Date.now() - t < 2500), Date.now()]; if (taps.length >= 5) { taps = []; show('admin'); } };
-show(tab);
-api.list().then(d => { stocks = d; store.set('cache', d); if (tab !== '등록' && tab !== 'admin') show(tab); announce(); enter(); })
-  .catch(e => { if (!stocks.length) main.textContent = '불러오지 못했습니다. API_URL과 배포 설정을 확인하세요. ' + e.message; });
+// 바. 맨 위로
+const up = named(btn('↑', () => scrollTo({top:0, behavior:'smooth'}), 'up'), '맨 위로');
+up.hidden = true; document.body.append(up);
+addEventListener('scroll', () => { up.hidden = scrollY < 600; }, {passive:true});
+
+let pending = location.hash.startsWith('#stock-') ? location.hash.slice(7) : '';
+route();
+api.list().then(d => {
+  stocks = d; loaded = true; store.set('cache', d);
+  const s = stocks.find(x => x.id === pending);
+  if (s) detail(s); else if (tab !== '등록' && tab !== 'admin' && !inDetail) show(tab);
+  announce(); enter();
+}).catch(e => { if (!stocks.length) main.textContent = '불러오지 못했습니다. API_URL과 배포 설정을 확인하세요. ' + e.message; });
 </script></body></html>
