@@ -55,6 +55,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyvNCY9SrqEcWUzDdqDquFx
 const api = {
   async call(url, opt) { const r = await (await fetch(url, opt)).json(); if (!r.ok) throw Error(r.error); return r.data; },
   list() { return this.call(API_URL); },
+  enter() { return this.call(API_URL + '?action=enter'); },
   history(id) { return this.call(API_URL + '?action=history&id=' + encodeURIComponent(id)); },
   post(body) { return this.call(API_URL, {method:'POST', body:JSON.stringify(body)}); }
 };
@@ -183,16 +184,27 @@ function mine() {
     preview.replaceChildren(...(x ? [h('b', {}, title(x) + ' ' + n + '주 · 평가액 ' + won(n * x.price)), ...x.dividends.map(d => tranche(x, d, n))] : [h('p', {}, '등록된 종목이 없습니다.')]));
   };
   check();
-  const file = h('input', {type:'file', accept:'.json', hidden:true, onchange:async e => {
-    try { const d = JSON.parse(await e.target.files[0].text()); if (confirm('지금 목록을 백업 내용으로 바꿀까요?')) set(Object.fromEntries(Object.entries(d).filter(([k,v]) => /^\d+$/.test(k) && v > 0))); }
-    catch { toast('백업 파일을 읽지 못했습니다. 내보낸 holdings.json을 선택하세요.'); } }});
-  const out = btn('백업 내보내기', () => h('a', {href:'data:application/json,' + encodeURIComponent(JSON.stringify(holdings)), download:'holdings.json'}).click());
+  // 백업 코드: 종목번호.수량 (36진수)
+  const code = 'SAAM-' + Object.entries(holdings).map(([k, v]) => (+k).toString(36) + '.' + (+v).toString(36)).join('_');
+  const shown = named(h('input', {readOnly:true, value:code, hidden:true, onfocus:e => e.target.select()}), '내 백업 코드');
+  const out = btn('백업 코드 복사', async () => {
+    shown.hidden = false;
+    try { await navigator.clipboard.writeText(code); toast('백업 코드를 복사했습니다.'); }
+    catch { shown.focus(); toast('코드를 직접 복사해 주세요.'); }
+  });
   out.disabled = !Object.keys(holdings).length;
+  const paste = named(h('input', {placeholder:'백업 코드 붙여넣기', autocomplete:'off'}), '백업 코드 붙여넣기');
+  const restore = btn('불러오기', () => {
+    const m = paste.value.trim().match(/^SAAM-((?:[0-9a-z]+\.[0-9a-z]+_?)+)$/);
+    if (!m) { toast('올바른 백업 코드가 아닙니다.'); return; }
+    if (confirm('지금 목록을 백업 코드의 내용으로 바꿀까요?'))
+      set(Object.fromEntries(m[1].split('_').filter(Boolean).map(p => p.split('.').map(x => parseInt(x, 36))).filter(([k, v]) => k > 0 && v > 0)));
+  });
   const stat = (label, n, cls = '') => h('div', {className:'card ' + cls}, h('div', {className:'sub'}, label), h('div', {className:'big'}, n + '개'));
   return [h('div', {className:'stats'}, stat('보유 종목', owned().length), stat('✕ 못 받음', owned().length - can, 'warn'), stat('✓ 받을 수 있음', can, 'ok')),
     h('div', {className:'form'}, h('label', {}, '종목', pickS), h('label', {}, '보유량 (0이면 삭제)', qty)), h('div', {className:'bar'}, ok), preview,
     ...(owned().length ? listView(owned) : [h('p', {}, '아직 보유 종목이 없습니다. 위에서 종목과 보유량을 저장하세요.')]),
-    h('div', {className:'bar'}, out, btn('백업 가져오기', () => file.click()), file)];
+    h('h3', {}, '백업'), h('div', {className:'bar'}, out, shown), h('div', {className:'bar'}, paste, restore)];
 }
 let month = new Date(), onlyMine = false;
 function calendar() {
@@ -331,8 +343,9 @@ const EVERY = 60000;   // 우리 서버만 확인 (사암증권 요청과 무관
 async function autoRefresh() {
   if (document.hidden || Date.now() - lastLoad < EVERY - 1000) return;
   lastLoad = Date.now();
-  let next;
-  try { next = await api.list(); } catch { return; }
+  try { apply(await api.list()); } catch {}
+}
+function apply(next) {
   if (JSON.stringify(next) === JSON.stringify(stocks)) return;
   // 입력 중이거나 등록·관리자 화면이면 방해하지 않음
   if (tab === '등록' || tab === 'admin' || document.activeElement?.matches('input,select,textarea')) { lastLoad = 0; return; }
@@ -342,10 +355,12 @@ async function autoRefresh() {
   scrollTo(0, y);
 }
 setInterval(autoRefresh, 15000);
-document.addEventListener('visibilitychange', autoRefresh);
+// 들어올 때(다시 돌아올 때 포함) 최신 가격 요청
+const enter = () => api.enter().then(apply).catch(() => {});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) enter(); });
 let taps = [];
 document.getElementById('logo').onclick = () => { taps = [...taps.filter(t => Date.now() - t < 2500), Date.now()]; if (taps.length >= 5) { taps = []; show('admin'); } };
 show(tab);
-api.list().then(d => { stocks = d; store.set('cache', d); if (tab !== '등록' && tab !== 'admin') show(tab); })
+api.list().then(d => { stocks = d; store.set('cache', d); if (tab !== '등록' && tab !== 'admin') show(tab); enter(); })
   .catch(e => { if (!stocks.length) main.textContent = '불러오지 못했습니다. API_URL과 배포 설정을 확인하세요. ' + e.message; });
 </script></body></html>
