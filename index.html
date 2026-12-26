@@ -58,6 +58,7 @@ main{padding:8px 10px 96px}#crumb{display:none}main>.panel{background:none;borde
 .agenda{display:block}.agenda button{display:block;width:100%;text-align:left;margin-top:8px;min-height:56px}.agenda button.mine{background:var(--oksoft);border:2px solid var(--okline)}}
 .results button{display:block;width:100%;text-align:left;margin-top:6px}.form{align-items:start}
 #main textarea{width:100%}
+.need{color:var(--warn);font-weight:800;margin-top:4px}
 </style></head><body>
 <header><h1 id="logo">사암 배당 매니저</h1><nav id="nav" aria-label="주 메뉴"></nav><button type="button" id="theme">다크 모드</button></header>
 <div class="sub" id="crumb" style="max-width:1080px;margin:16px auto 0;padding:0 clamp(12px,3vw,32px)"></div><main id="main" aria-live="polite">불러오는 중…</main><div id="toast" role="status"></div>
@@ -86,11 +87,12 @@ const rules = {
   min: s => Math.min(...s.dividends.map(d => d.min)),
   cut: s => rules.min(s) * s.price,
   owned: s => Number(holdings[s.id]) > 0,
+  need: s => Math.max(0, Math.max(rules.min(s), 1) - (Number(holdings[s.id]) || 0)),   // 컷까지 부족한 주식 수
   can: s => rules.owned(s) && holdings[s.id] >= rules.min(s),
   extras(d) {
     return [d.cap && '상한 ' + d.cap + '주', d.hold && d.hold + '일 이상 보유', d.idle && d.idle + '일 미접속 제외',
       d.soldMode && (d.soldMode === 'week' ? '최근 7일 ' : '직전 배당 이후 ') + d.soldPct + '% 판 주주 제외',
-      d.noShort && '최근 7일 숏 친 주주 제외', d.basis === 'avg' && '최근 30일 평균 주식 수 기준',
+      d.noShort && '최근 ' + (d.noShort === true ? 7 : d.noShort) + '일 숏 친 주주 제외', d.basis === 'avg' && '최근 30일 평균 주식 수 기준',
       d.top && '보유 상위 ' + d.top + '%', d.floor && '최소 ' + d.floor.toLocaleString() + '원 보장'].filter(Boolean);
   }
 };
@@ -132,23 +134,44 @@ function card(s, inDetail) {
     onkeydown:e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); detail(s); } }};
   return h('div', {...click, className:'card' + (rules.owned(s) ? ' owned' : '')},
     h('div', {className:'head'}, h('b', {}, title(s)), h('span', {className:'tag'}, s.sector),
-      h('span', {className:'tag'}, rules.owned(s) ? '★ 보유 ' + holdings[s.id] + '주' + (collateralText(s.id)) : '☆ 미보유'), h('span', {className:'price'}, won(s.price))),
+      h('span', {className:'tag'}, rules.owned(s) ? '보유 ' + holdings[s.id] + '주' + collateralText(s.id) : '미보유'), h('span', {className:'price'}, won(s.price))),
+    h('div', {className:'sub'}, recentText(s.recent)),
+    rules.need(s) > 0 && h('div', {className:'need'}, rules.need(s) + '주 더 필요 · 약 ' + won(rules.need(s) * s.price)),
     s.dividends.map(d => tranche(s, d)),
-    tab === '내 주식' && !inDetail && h('div', {className:'bar', onclick:e => e.stopPropagation(), onkeydown:e => e.stopPropagation()},
-      btn('✎ 수량 수정', () => editQty(s))),
+    h('div', {className:'bar', onclick:e => e.stopPropagation(), onkeydown:e => e.stopPropagation()},
+      favButton(s, inDetail), tab === '내 주식' && !inDetail && btn('✎ 수량 수정', () => editQty(s))),
     inDetail && h('div', {className:'bar'}, h('a', {className:'link', href:'https://372.ro/' + encodeURIComponent(s.id), target:'_blank', rel:'noopener noreferrer'}, '사암증권에서 보기 ↗')));
 }
 // 목록: 탐색과 내 주식이 함께 사용
 const filters = {};
+let fav = new Set(store.get('fav', []));
+function recentText(r) {
+  if (!r?.last) return '배당 기록 없음';
+  const day = v => new Date(v).setHours(0, 0, 0, 0);
+  const ago = Math.max(0, Math.round((day(Date.now()) - day(r.last.slice(0, 10) + 'T00:00:00')) / 86400000));
+  return '마지막 배당 ' + (ago ? ago + '일 전' : '오늘') + ' · ' + (r.n ? '30일간 ' + r.n + '회' : '30일간 없음');
+}
+function favButton(s, inDetail) {
+  const on = fav.has(s.id);
+  const b = btn(on ? '♥ 관심' : '♡ 관심', () => {
+    on ? fav.delete(s.id) : fav.add(s.id);
+    store.set('fav', [...fav]);
+    const y = scrollY; inDetail ? detail(s) : show(tab); scrollTo(0, y);
+  }, on ? 'pill on' : 'pill');
+  b.setAttribute('aria-pressed', String(on));
+  return b;
+}
 const collateralText = id => { const x = store.get('imp', {})[id]; return x?.c && x.q === holdings[id] ? ' (담보 ' + x.c + '주)' : ''; };
 let editQty = null;
 let inDetail = null, lastLoad = Date.now();
 function listView(source) {
   const f = filters[tab] ||= {q:'', sector:'', tab:'', min:'', max:'', sort:'name'}, out = h('div', {className:'list'});
-  const sorts = {name:(a,b)=>a.name.localeCompare(b.name,'ko'), minD:(a,b)=>rules.min(b)-rules.min(a), minA:(a,b)=>rules.min(a)-rules.min(b),
+  const sorts = {need:(a,b)=>(rules.need(a) * a.price || Infinity) - (rules.need(b) * b.price || Infinity),
+    name:(a,b)=>a.name.localeCompare(b.name,'ko'), minD:(a,b)=>rules.min(b)-rules.min(a), minA:(a,b)=>rules.min(a)-rules.min(b),
     cutD:(a,b)=>rules.cut(b)-rules.cut(a), cutA:(a,b)=>rules.cut(a)-rules.cut(b)};
   const tabs = [['','전체', () => true], ...Object.entries(ALLOC).map(([k,t]) => [k, t, s => s.dividends.some(d => d.alloc === k)])];
   const count = h('div', {className:'cap', role:'status'});
+  tabs.splice(1, 0, ['fav', '♥ 관심', s => fav.has(s.id)]);
   const draw = () => {
     const rows = source().filter(s => (s.name + s.sector).toLowerCase().includes(f.q.toLowerCase())
       && (!f.sector || s.sector === f.sector) && tabs.find(t => t[0] === f.tab)[2](s)
@@ -163,7 +186,7 @@ function listView(source) {
     f.tab = v; [...chips.children].forEach(c => c.classList.toggle('on', c === e.target)); draw(); }, 'pill' + (v === f.tab ? ' on' : ''))));
   draw();
   return [h('div', {className:'panel'}, h('div', {className:'bar'}, input('q','종목 · 게임 이름 검색'),
-    pick('sort', [['name','가나다순'],['minD','최소 주식 많은순'],['minA','최소 주식 적은순'],['cutA','최소 배당컷 싼순'],['cutD','최소 배당컷 비싼순']], '정렬')),
+    pick('sort', [['name','가나다순'],['need','컷까지 적게 드는순'],['minD','최소 주식 많은순'],['minA','최소 주식 적은순'],['cutA','최소 배당컷 싼순'],['cutD','최소 배당컷 비싼순']], '정렬')),
     h('details', {open:!!(f.sector || f.min || f.max)}, h('summary', {}, '상세 필터'), h('div', {className:'bar'},
       pick('sector', [['','모든 게임'], ...[...new Set(stocks.map(s => s.sector))].map(x => [x,x])], '게임'),
       input('min','최소컷 가격부터(원)','number'), input('max','최소컷 가격까지(원)','number'))), chips), out];
@@ -231,7 +254,7 @@ function calendar() {
   const go = n => { month = new Date(y, m+n, 1); picked = 0; show('달력'); }, list = stocks.filter(s => !onlyMine || rules.owned(s));
   // 종목당 한 번만, 이름만 표시
   const events = d => { const w = new Date(y, m, d).getDay(); return list.filter(s => s.dividends.some(x => x.days.includes(w)))
-    .map(s => btn((rules.owned(s) ? '★ ' : '') + s.name, () => detail(s), rules.owned(s) ? 'mine' : '')); };
+    .map(s => btn((rules.owned(s) ? '✓ ' : '') + s.name, () => detail(s), rules.owned(s) ? 'mine' : '')); };
   const cells = [...Array(first)].map(() => h('div'));
   for (let d = 1; d <= last; d++) {
     const items = events(d), n = items.length, mine = items.some(e => e.className === 'mine');
@@ -256,8 +279,9 @@ const FIELDS = [
   ['floor','최소 금액 보장',[[0,'없음'],[1000,'1천원'],[5000,'5천원'],[10000,'1만원'],[50000,'5만원']]],
   ['cap','계산 상한 (주, 0은 없음)'], ['idle','미접속 제외 기준',[[0,'없음'],[3,'3일'],[7,'7일'],[14,'14일']]],
   ['soldMode','판 주주 제외',[['','없음'],['week','최근 7일'],['last','직전 배당 이후']]],
-  ['soldPct','판 비율',[20,30,40,50].map(v => [v, v + '%'])], ['noShort','최근 7일 숏 친 주주 제외',true]];
+  ['soldPct','판 비율',[20,30,40,50].map(v => [v, v + '%'])], ['noShort','숏 친 주주 제외',[[0,'없음'],[3,'최근 3일'],[7,'최근 7일']]]];
 function dividendForm(d = {}) {
+  if (d.noShort === true) d = {...d, noShort:7};   // 예전에 저장한 값
   const get = {}, name = h('input', {value:d.name || '', maxLength:40, placeholder:'정기 배당'});
   const fields = FIELDS.map(([k, label, o]) => {
     let el;
@@ -276,9 +300,9 @@ function dividendForm(d = {}) {
     h('div', {className:'form'}, h('label', {}, '배당 이름 (비우면 정기 배당)', name), at('alloc'), at('min'), at('cap')),
     group('배당 요일', h('div', {className:'bar checks'}, days.map((c, i) => h('label', {}, c, DAYS[i])))),
     group('받는 조건', grid('basis','hold','top','floor')),
-    group('제외 조건', grid('idle','soldMode','soldPct'), checks('noShort')),
+    group('제외 조건', grid('idle','soldMode','soldPct','noShort')),
     h('div', {className:'bar'}, btn('이 배당 빼기', () => { if (box.parentNode.children.length < 2) toast('배당은 1개 이상 필요합니다.'); else if (confirm('이 배당 입력을 뺄까요?')) box.remove(); }, 'danger')));
-  box.read = () => ({name:name.value.trim() || '정기 배당', days:days.filter(c => c.checked).map(c => +c.value), ...Object.fromEntries(Object.entries(get).map(([k,g]) => [k, g()])), ...(get.alloc() === 'equal' && {cap:0})});
+  box.read = () => ({name:name.value.trim() || '정기 배당', days:days.filter(c => c.checked).map(c => +c.value), ...Object.fromEntries(Object.entries(get).map(([k,g]) => [k, g()])), noShort:+get.noShort(), ...(get.alloc() === 'equal' && {cap:0})});
   return box;
 }
 function stockForm(s, label, send, withLink) {
@@ -361,12 +385,15 @@ function parsePortfolio(text) {
   });
   return rows;
 }
-// 같은 이름이면 가격이 가장 가까운 종목. 구분이 어려우면 null
+// 이름이 그대로인 종목을 먼저, 없으면 이격(원래 캐릭터)에서 가격이 가까운 것. 구분이 어려우면 null
 function pickCandidate(list, price) {
   const gap = c => Math.abs(c[2] - price) / price;
-  const [a, b] = [...list].sort((x, y) => gap(x) - gap(y));
-  if (!a || gap(a) > 0.15) return null;
-  return !b || (gap(a) < 0.03 && gap(b) > gap(a) * 3 + 0.01) ? a : null;
+  const best = some => {
+    const [a, b] = [...some].sort((x, y) => gap(x) - gap(y));
+    if (!a || gap(a) > 0.15) return null;
+    return !b || (gap(a) < 0.03 && gap(b) > gap(a) * 3 + 0.01) ? a : null;
+  };
+  return best(list.filter(c => !c[3])) || best(list.filter(c => c[3]));
 }
 function saveImport(found) {
   const old = store.get('imp', {}), meta = {}, next = {...holdings};
@@ -388,9 +415,10 @@ const importBox = (() => {
     read.disabled = true; result.textContent = '종목 확인 중…';
     try {
       const lists = await api.post({action:'resolve', names:rows.map(r => r.name)});
+      if (!Array.isArray(lists) || lists.length !== rows.length) throw Error('서버 응답 형식이 다릅니다. Code.gs를 새 버전으로 배포해 주세요.');
       const items = rows.map((r, i) => ({...r, list:lists[i], hit:pickCandidate(lists[i], r.price)}));
       const unsure = items.filter(r => !r.hit && r.list.length).map(r => h('label', {}, r.name + ' ' + r.qty + '주' + (r.collateral ? ' (담보)' : '') + ' · 복사한 가격 ' + won(r.price),
-        select([['', '건너뛰기'], ...r.list.map(c => [c[0], c[1] + ' · ' + won(c[2])])], '', e => r.hit = r.list.find(c => c[0] === e.target.value))));
+        select([['', '건너뛰기'], ...r.list.map(c => [c[0], c[4] + ' · ' + c[1] + ' · ' + won(c[2])])], '', e => r.hit = r.list.find(c => c[0] === e.target.value))));
       const missing = items.filter(r => !r.list.length).map(r => r.name);
       result.replaceChildren(h('p', {}, h('b', {}, '읽은 항목 ' + items.length + '개'), unsure.length ? ' · 아래 ' + unsure.length + '개는 직접 골라주세요.' : ''),
         h('div', {className:'form'}, unsure),
@@ -402,7 +430,7 @@ const importBox = (() => {
           show('내 주식');
           toast('등록된 배당주 ' + (all.length - waiting) + '개를 담았습니다. ' + waiting + '개는 등록되면 자동으로 나타납니다.');
         }, 'primary')));
-    } catch (e) { result.textContent = '⚠ ' + e.message; }
+    } catch (e) { result.textContent = '⚠ ' + (e.message.includes('비밀번호') ? 'Apps Script가 예전 버전입니다. 새 Code.gs를 저장하고 배포 관리에서 새 버전으로 배포해 주세요.' : e.message); }
     read.disabled = false;
   });
   return h('details', {className:'panel'}, h('summary', {}, '사암증권 포트폴리오 가져오기'), area, h('div', {className:'bar'}, read), result);
