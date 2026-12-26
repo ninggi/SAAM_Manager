@@ -39,12 +39,23 @@ dialog{color:var(--fg);background:var(--panel)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;width:max-content;max-width:92%;z-index:9}#toast div{background:var(--fg);color:var(--bg);border-radius:99px;padding:10px 20px;font-weight:700}#toast button{margin-left:10px;color:var(--fg)}
 @media(max-width:767px){body{font-size:16px}header{position:static}h1{font-size:1.1rem}#theme{margin-left:auto}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}nav button{flex:1;padding:8px 2px}
-.cal{grid-template-columns:1fr}.cal .none{display:none}.day{min-height:0}.bar>input,.bar>select,.bar>label{flex:1 1 100%}.head .price{margin-left:0;width:100%}}
+.bar>input,.bar>select,.bar>label{flex:1 1 100%}.head .price{margin-left:0;width:100%}}
 .group{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}.group h4{margin:0;font-size:1.05rem}
 .checks label{display:flex;align-items:center;gap:4px;min-height:44px;margin-right:12px}
 input:focus::placeholder{color:transparent}
 .chip.weekly{background:#6d28d9;border-color:#6d28d9;color:#fff;font-weight:800}
 .chip.weekly.none-day{background:transparent;border:1px dashed var(--line2);color:var(--sub)}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:1.2rem}.calhead button{min-width:52px;font-size:1.5rem;line-height:1}
+.dow{text-align:center;font-weight:800;color:var(--sub);font-size:.9rem}.dow:first-child{color:var(--bad)}.dow:nth-child(7){color:var(--pink)}
+.day .num{border:0;background:none;min-height:28px;padding:0 4px;text-align:left}.count,.agenda{display:none}
+@media(max-width:767px){
+main{padding:8px 10px 96px}#crumb{display:none}main>.panel{background:none;border:0;box-shadow:none;padding:0}h2{font-size:1.25rem;margin:6px 0 10px}
+.panel .panel{background:var(--panel);padding:10px;margin:8px 0}.panel .bar{margin:8px 0;gap:8px}.pill{min-height:40px;padding:6px 12px;font-size:.9rem}summary{min-height:40px;padding:6px 0}
+.card{padding:14px 12px}.head{gap:6px}.head .price{margin:2px 0 0;font-size:1.35rem}.box{padding:10px;border-width:0 0 0 4px;border-left-color:var(--line2)}.box.met{border-left-color:var(--ok)}
+.chip{font-size:.95rem;padding:5px 9px}.chip.weekly{display:block;text-align:center}
+.cal{gap:3px}.day{min-height:60px;padding:0;background:var(--panel)}.day .num{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:100%;min-width:0;height:100%;min-height:60px;margin:0;padding:6px 0;text-align:center;font-size:1rem}
+.day.sel{border:2px solid var(--pink);background:var(--soft)}.events{display:none}.count{display:block;background:#6d28d9;color:#fff;border-radius:99px;padding:0 5px;font-size:.7rem;white-space:nowrap}.count.mine{background:#047857}
+.agenda{display:block}.agenda button{display:block;width:100%;text-align:left;margin-top:8px;min-height:56px}.agenda button.mine{background:var(--oksoft);border:2px solid var(--okline)}}
 </style></head><body>
 <header><h1 id="logo">사암 배당 매니저</h1><nav id="nav" aria-label="주 메뉴"></nav><button type="button" id="theme">다크 모드</button></header>
 <div class="sub" id="crumb" style="max-width:1080px;margin:16px auto 0;padding:0 clamp(12px,3vw,32px)"></div><main id="main" aria-live="polite">불러오는 중…</main><div id="toast" role="status"></div>
@@ -207,18 +218,28 @@ function mine() {
     h('h3', {}, '백업'), h('div', {className:'bar'}, out, shown), h('div', {className:'bar'}, paste, restore)];
 }
 let month = new Date(), onlyMine = false;
+let picked = 0;
 function calendar() {
-  const y = month.getFullYear(), m = month.getMonth(), first = new Date(y, m, 1).getDay(), last = new Date(y, m+1, 0).getDate(), now = new Date().toDateString();
-  const go = d => { month = d; show('달력'); }, list = stocks.filter(s => !onlyMine || rules.owned(s));
-  const ev = (s, x) => btn((rules.owned(s) ? '★ ' : '') + s.name + ' · ' + x.name, () => detail(s), rules.owned(s) ? 'mine' : '');
-  const cells = [...Array(first)].map(() => h('div', {className:'none'}));
+  const y = month.getFullYear(), m = month.getMonth(), first = new Date(y, m, 1).getDay(), last = new Date(y, m+1, 0).getDate(), now = new Date();
+  const today = now.getFullYear() === y && now.getMonth() === m ? now.getDate() : 0;
+  const sel = picked && picked <= last ? picked : today || 1;
+  const go = n => { month = new Date(y, m+n, 1); picked = 0; show('달력'); }, list = stocks.filter(s => !onlyMine || rules.owned(s));
+  // 종목당 한 번만, 이름만 표시
+  const events = d => { const w = new Date(y, m, d).getDay(); return list.filter(s => s.dividends.some(x => x.days.includes(w)))
+    .map(s => btn((rules.owned(s) ? '★ ' : '') + s.name, () => detail(s), rules.owned(s) ? 'mine' : '')); };
+  const cells = [...Array(first)].map(() => h('div'));
   for (let d = 1; d <= last; d++) {
-    const date = new Date(y, m, d), w = date.getDay(), items = list.flatMap(s => s.dividends.filter(x => x.days.includes(w)).map(x => ev(s, x)));
-    cells.push(h('div', {className:'day' + (items.length ? '' : ' none') + (date.toDateString() === now ? ' today' : '')}, d + '일 (' + DAYS[w] + ')' + (date.toDateString() === now ? ' 오늘' : ''), items));
+    const items = events(d), n = items.length, mine = items.some(e => e.className === 'mine');
+    const num = btn(String(d), () => { picked = d; show('달력'); }, 'num');
+    if (n) num.append(h('span', {className:'count' + (mine ? ' mine' : '')}, n + '개'));
+    num.setAttribute('aria-label', (m+1) + '월 ' + d + '일, 배당 ' + n + '개');
+    cells.push(h('div', {className:'day' + (d === today ? ' today' : '') + (d === sel ? ' sel' : '')}, num, h('div', {className:'events'}, items)));
   }
-  return [h('div', {className:'bar'}, btn('← 이전 달', () => go(new Date(y, m-1, 1))), h('b', {}, y + '년 ' + (m+1) + '월'), btn('다음 달 →', () => go(new Date(y, m+1, 1))),
-    btn(onlyMine ? '✓ 내 보유 종목만' : '모든 종목', () => { onlyMine = !onlyMine; show('달력'); }, 'pill' + (onlyMine ? ' on' : ''))),
-    h('div', {className:'cal'}, cells)];
+  const chosen = events(sel);
+  return [h('div', {className:'calhead'}, named(btn('‹', () => go(-1)), '이전 달'), h('b', {}, y + '년 ' + (m+1) + '월'), named(btn('›', () => go(1)), '다음 달')),
+    h('div', {className:'bar'}, btn(onlyMine ? '✓ 내 보유 종목만' : '모든 종목', () => { onlyMine = !onlyMine; show('달력'); }, 'pill' + (onlyMine ? ' on' : ''))),
+    h('div', {className:'cal'}, DAYS.map(t => h('div', {className:'dow'}, t)), cells),
+    h('div', {className:'agenda'}, h('h3', {}, (m+1) + '월 ' + sel + '일 (' + DAYS[new Date(y, m, sel).getDay()] + ')'), chosen.length ? chosen : h('p', {className:'sub'}, '배당이 없는 날입니다.'))];
 }
 // 입력 항목 정의: 항목 추가는 여기와 서버 검증에만
 const pct = v => [v, v ? '상위 ' + v + '%' : '제한 없음'];
