@@ -103,7 +103,7 @@ nav{gap:2px}nav button{display:flex;flex-direction:column;align-items:center;gap
 .when,:root[data-theme=dark] .when{color:var(--day);margin:0 0 0 auto}.boxhead .when{background:var(--daysoft);border-radius:8px;padding:2px 10px;white-space:nowrap}
 .box .chip{background:var(--panel)}.box .sub{margin-top:8px}
 .actions{margin:10px 0 0}#main .actions{display:flex}.actions .pill{min-height:44px;padding:8px 18px}
-.deadline{background:var(--daysoft);border-radius:10px;padding:8px 12px;margin-top:8px}.deadline b{color:var(--day);font-size:1.1rem;margin-right:8px}.deadline.hot{background:var(--needsoft)}.deadline.hot b{color:var(--warn)}
+
 .log>div{padding:14px 0;border-top:1px solid var(--line)}.log>div:first-child{border:0;padding-top:0}.log>div:last-child{padding-bottom:0}.log .head b{font-size:1.15rem}.log .memo{margin-top:6px;padding:6px 10px;background:var(--box);border-radius:8px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px;max-width:560px}.days label{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line2);border-radius:10px;cursor:pointer}
 .days input{position:absolute;opacity:0;width:1px;min-height:1px;margin:0}.days label:has(:checked){background:var(--day);border-color:var(--day);color:var(--panel)}.days label:has(:focus-visible){outline:3px solid var(--pink);outline-offset:2px}
@@ -138,7 +138,7 @@ nav{gap:2px}nav button{display:flex;flex-direction:column;align-items:center;gap
 .budget{position:sticky;top:84px;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 20px;align-items:end;box-shadow:0 6px 18px rgba(15,23,42,.12)}.budget label{margin:0}.sums{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sums span,.sums b{display:block}.sums b{font-size:1.3rem;font-weight:800}.sums .okline b{color:var(--ok)}.sums .need b{color:var(--bad)}.tip{margin-top:12px}.status.plain{background:var(--box);color:var(--fg)}.touring .budget{position:static}
 @media(max-width:767px){.budget{top:0;grid-template-columns:1fr;padding:10px 12px;gap:6px}.sums b{font-size:1.1rem}}
 footer{max-width:1080px;margin:auto;padding:4px 16px 100px;text-align:center;color:var(--sub);font-size:.92rem}footer b{color:var(--fg)}#main{padding-bottom:20px}.touring #main{padding-bottom:90vh}
-.touring main{padding-bottom:90vh}.ranklink{margin:10px 0}.warnline{font-weight:700}.rank{margin-top:12px}.rank .sub{margin-top:4px}.sharerow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}.sharerow b,.sharerow .sub{display:block}
+.touring main{padding-bottom:90vh}.warnline{font-weight:700}.rank{margin-top:12px}.rank .sub{margin-top:4px}.sharerow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}.sharerow b,.sharerow .sub{display:block}
 .sharebox{width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;border:0;border-radius:18px;padding:20px}.sharebox h2{margin:0 0 8px;font-size:1.3rem}.sharebox ul{margin:0 0 14px;padding-left:20px;line-height:1.6}.sharebox .bar button{flex:1 1 180px}
 .divname{display:block;font-weight:800;color:var(--pink)}.week{margin:12px 0}.income strong{color:var(--ok)}
 .actions .more-info{margin-left:auto;background:var(--soft);color:var(--pink);border-color:var(--pink)}.go{font-style:normal;font-size:1.4rem;line-height:1;color:var(--sub);flex:none}.grow{flex:1}
@@ -163,10 +163,12 @@ footer{max-width:1080px;margin:auto;padding:4px 16px 100px;text-align:center;col
 .list .card .box.box,.card .box.box{background:var(--box);border:0;border-radius:10px;padding:10px 12px;margin-top:10px}
 .box.box>.boxhead>b::before{display:none}
 .box.box .chip.chip{background:none;border:0;padding:0;margin:0;color:var(--fg);font-weight:600}.box.box .chip.chip:not(:last-of-type)::after{content:"·";margin:0 7px;color:var(--sub)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}.fact{background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;min-width:0}.fact span{display:block;color:var(--sub);font-size:.88rem;line-height:1.35}.fact b{display:block;font-size:1.15rem;font-weight:800;line-height:1.35}.fact:first-child{background:var(--soft);border-color:var(--pink)}.fact:first-child b{color:var(--pink)}
 .boxhead .when.when{background:none;padding:0;color:var(--fg);font-weight:700}
 .todaybox.todaybox{background:var(--box);border:1px solid var(--line)}
 .ask.ask{background:var(--box);border-color:var(--line)}.askrow{border-color:var(--line)}
-.ranklink.ranklink{padding:10px 14px;margin:0 0 12px}.ranklink b{color:var(--fg);font-size:1.05rem}
+.quick{display:flex;gap:8px;margin-bottom:12px}.quick button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:6px;background:var(--panel);white-space:nowrap}.quick b{color:var(--pink)}.quick .on{background:var(--soft);border-color:var(--pink)}.quick .hot,.quick .hot b{border-color:var(--bad);color:var(--bad)}
+@media(max-width:767px){.facts{grid-template-columns:1fr 1fr}.fact:last-child:nth-child(odd){grid-column:1/-1}.quick{gap:6px}.quick button{flex-direction:column;gap:0;font-size:.85rem;line-height:1.35}}
 .actions .pill.on{background:var(--soft);color:var(--pink)}.actions .more-info{background:none;border-color:var(--line2)}
 .list .card.card.st-ok,.list .card.card.st-need,.list .card.card.st-none{border-left-width:5px}
 </style></head><body>
@@ -251,10 +253,11 @@ const opened = new Set();   // 펼쳐 둔 조건: 가격이 바뀌어 다시 그
 function conditions(s, d, expanded) {
   const key = s.id + ':' + divKey(s, d);
   const min = Math.max(1, +d.min || 0);
-  const base = [ALLOC[d.alloc], isMajor(d) && !s.total ? '대주주 (발행 주수의 5%)' : (isMajor(d) ? '대주주 · ' : '') + '최소 ' + min + '주' + (s.price ? ' (' + won(min * s.price) + ')' : ''),
-    d.cap > 0 && '상한 ' + d.cap + '주', d.floor > 0 && '최소 ' + d.floor.toLocaleString() + '원 보장'].filter(Boolean);
+  // 중요한 조건은 블록으로 강조: [이름, 값, 덧붙임]
+  const base = [['배당 방식', ALLOC[d.alloc]], isMajor(d) && !s.total ? ['최소 (대주주)', '발행 주수의 5%'] : [isMajor(d) ? '최소 (대주주)' : '최소', min.toLocaleString() + '주', s.price && won(min * s.price)],
+    d.cap > 0 && ['상한', d.cap.toLocaleString() + '주', s.price && won(d.cap * s.price)], d.floor > 0 && ['최소 보장', d.floor.toLocaleString() + '원']].filter(Boolean);
   const rest = [isMajor(d) && s.total && '총 ' + s.total.toLocaleString() + '주의 5%', ...rules.extras({...d, cap:0, floor:0})].filter(Boolean);
-  return h('div', {}, base.map(chip),
+  return h('div', {}, h('div', {className:'facts'}, base.map(([name, value, more]) => h('div', {className:'fact'}, h('span', {}, name), h('b', {}, value), more && h('span', {}, more)))),
     rest.length > 0 && (expanded ? h('div', {className:'sub'}, rest.join(' · '))
       : h('details', {onclick:stop, onkeydown:stop, open:opened.has(key), ontoggle:e => e.target.open ? opened.add(key) : opened.delete(key)}, h('summary', {}, '조건 ' + rest.length + '개'), h('div', {className:'sub'}, rest.join(' · ')))));
 }
@@ -521,7 +524,6 @@ function rankRows(list, mode) {
   return groups.map(g => ({g, s:stocks.find(s => s.id === g[0].id)})).filter(x => x.s?.price > 0).map(x => ({...x, ...bestCount(x.g, x.s.price)})).sort((a, b) => b.rate - a.rate);
 }
 let rankMode = 'week', lastRanks = null;
-const rankLink = () => h('button', {type:'button', className:'card income ranklink', onclick:() => show('추천')}, h('span', {}, h('b', {}, '🏆 환급률 추천'), h('span', {className:'sub'}, '몇 주를 사면 환급률이 가장 높은지')), h('span', {className:'link'}, '보기 ›'));
 function rankView() {
   const out = h('div', {}, h('p', {className:'sub'}, '불러오는 중…')), seg = h('div', {className:'seg'});
   let data = demo ? demo.ranks : lastRanks;   // 다시 그릴 때 깜빡이지 않게 지난 결과를 먼저 보여줌
@@ -554,6 +556,7 @@ function drawAsk(force) {
   const list = asks(), sig = list.map(s => s.id + s.recent.last).join();
   if (!force && sig === askSig) return;   // 입력하던 칸을 지우지 않음
   askSig = sig;
+  drawQuickRow();
   if (!list.length) return askSlot.replaceChildren();
   const row = s => {
     const slot = h('div'), done = () => { skipAsk(s.id, s.recent.last); askId = ''; drawAsk(true); };
@@ -862,6 +865,7 @@ function drawNotices() {
     ...(top.length > 2 ? [btn('공지 ' + (top.length - 2) + '개 더 보기', () => show('공지'), 'pill')] : []));
   if (top.length > 2) noticeSlot.lastChild.style.marginBottom = '12px';
   bell.replaceChildren('🔔', ...(fresh.length ? [h('span', {}, String(fresh.length))] : []));
+  drawQuickRow();
   named(bell, '공지' + (fresh.length ? ', 새 공지 ' + fresh.length + '개' : ''));
 }
 function noticeView() {
@@ -1106,23 +1110,7 @@ function divKey(s, d) {
   const n = all.slice(0, i + 1).filter(x => x.name === d.name).length;
   return n > 1 ? d.name + '#' + n : d.name;
 }
-// 매수 마감: 배당일에서 보유 기간을 뺀 날의 0시. 30일 평균 기준은 30일로 계산. left는 마감까지 남은 밤의 수
-function buyBy(d, now = new Date()) {
-  if (!d.days.length) return null;
-  const hold = d.basis === 'avg' ? Math.max(30, +d.hold || 0) : +d.hold || 0;
-  for (let i = hold + 1; ; i++) {
-    const pay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-    if (d.days.includes(pay.getDay())) return {pay, hold, by:new Date(now.getFullYear(), now.getMonth(), now.getDate() + i - hold), left:i - hold};
-  }
-}
 const dateText = d => (d.getMonth() + 1) + '/' + d.getDate() + '(' + DAYS[d.getDay()] + ')';
-function buyText(d) {
-  const x = buyBy(d);
-  if (!x) return [h('div', {className:'sub'}, '배당 요일이 미정이라 마감일을 알 수 없습니다.')];
-  const soon = ['', '오늘 밤 12시', '내일 밤 12시'][x.left];
-  return [h('div', {className:'deadline' + (x.left === 1 ? ' hot' : '')}, h('b', {}, '⏰ ' + dateText(x.by) + ' 0시까지 매수'), soon && h('span', {className:'tag'}, soon),
-    h('div', {className:'sub'}, dateText(x.pay) + ' 배당 · ' + (d.basis === 'avg' ? '30일 평균 기준' : x.hold ? x.hold + '일 보유' : '보유 기간 없음')))];
-}
 function cartButton(s, inDetail) {
   const on = s.id in cart;
   return btn(on ? '🛒 담김' : '🛒 담기', () => {
@@ -1175,7 +1163,7 @@ function cartView() {
   const top = h('div', {className:'card budget'}, h('label', {}, '내 예산 (원)', money), sum);
   if (!items.length) return [top, h('div', {className:'card empty'}, h('p', {}, '담은 종목이 없습니다. 아래 추천이나 종목 카드에서 🛒 담기를 눌러주세요.'), btn('탐색하러 가기', () => show('탐색'), 'primary')), tips];
   return [top, ...items.map(s => {
-    const line = h('div', {className:'target'}), draw = () => line.replaceChildren(...(need(s) ? [h('div', {className:'status need'}, h('span', {}, need(s) + '주 더 필요'), h('span', {}, won(need(s) * s.price))), ...buyText(target(s))] : [h('div', {className:'status okline'}, '✓ 이미 채웠습니다')]));
+    const line = h('div', {className:'target'}), draw = () => line.replaceChildren(...(need(s) ? [h('div', {className:'status need'}, h('span', {}, need(s) + '주 더 필요'), h('span', {}, won(need(s) * s.price)))] : [h('div', {className:'status okline'}, '✓ 이미 채웠습니다')]));
     draw();
     return h('div', {className:'card'}, h('div', {className:'head'}, h('b', {}, s.name), h('span', {className:'price'}, won(s.price))), h('div', {className:'sub meta'}, s.sector),
       h('label', {}, '목표 배당', select(s.dividends.map(d => [divKey(s, d), d.name + (isMajor(d) ? ' · 대주주' : '') + ' · 최소 ' + d.min + '주 · ' + dayText(d)]), divKey(s, target(s)), e => { cart[s.id] = e.target.value; saveCart(); draw(); total(); })),
@@ -1187,6 +1175,30 @@ const VIEWS = {'내 주식':mine, '탐색':() => listView(() => stocks), '달력
 const PAGES = {'받은 배당':incomeView, '추천':rankView, admin, '공지':noticeView};   // 메뉴에 없는 화면
 const SLUG = {'내 주식':'my', '탐색':'explore', '달력':'calendar', '장바구니':'cart', '등록':'register', '공지':'notice', '받은 배당':'income', '추천':'ranks'};
 // 오늘의 배당: 한 줄. 모바일이거나 자리가 부족하면 오른쪽으로 흐르는 전광판
+// 탐색 위쪽: 공지, 오늘의 배당, 금액 입력, 추천을 버튼 한 줄로 모음. 누른 것 하나만 아래에 펼침
+let quick = '';
+const quickRow = h('div', {className:'quick'}), quickPanel = h('div');
+const topNotices = () => demo ? [] : openNotices().filter(n => n.pin || !isSeen(n));
+const todayCount = () => { const w = new Date().getDay(); return stocks.filter(s => rules.owned(s) && s.dividends.some(d => d.days.includes(w))).length; };
+const QUICK = [
+  {key:'notice', icon:'📌', name:'새 공지', count:() => topNotices().length, hot:() => topNotices().some(n => n.pin), body:() => noticeSlot},
+  {key:'today', icon:'📢', name:'오늘 배당', count:todayCount, body:() => todayBox()},
+  {key:'ask', icon:'💰', name:'금액 입력', count:() => asks().length, body:() => { askOpen = true; drawAsk(true); return askSlot; }},
+  {key:'rank', icon:'🏆', name:'추천', go:() => show('추천')}];
+function drawQuickRow() {
+  quickRow.replaceChildren(...QUICK.filter(q => q.go || q.count() > 0).map(q => {
+    const b = btn('', q.go || (() => { quick = quick === q.key ? '' : q.key; drawQuick(); }), 'q-' + q.key + (quick === q.key ? ' on' : '') + (q.hot?.() ? ' hot' : ''));
+    b.append(h('span', {ariaHidden:'true'}, q.icon), h('span', {}, q.name, q.go ? '' : h('b', {}, ' ' + q.count())));
+    if (!q.go) b.ariaExpanded = String(quick === q.key);
+    return b;
+  }));
+}
+function drawQuick() {
+  const q = QUICK.find(x => x.key === quick && x.count() > 0);
+  if (!q) quick = '';
+  drawQuickRow(); quickPanel.replaceChildren(q ? q.body() || '' : '');
+}
+const quickBar = () => { drawQuick(); return h('div', {}, quickRow, quickPanel); };
 function todayBox() {
   const w = new Date().getDay(), list = stocks.filter(s => rules.owned(s) && s.dividends.some(d => d.days.includes(w)));
   if (!list.length) return false;
@@ -1216,7 +1228,7 @@ function show(name) {
   if (SLUG[name]) history.replaceState(null, '', '#' + SLUG[name]);
   document.getElementById('nav').replaceChildren(...Object.keys(VIEWS).map(n => { const b = btn(n, () => show(n), n === name ? 'on' : ''); b.prepend(h('i', {className:'ico', ariaHidden:'true'}, ICONS[n])); if (n === name) b.ariaCurrent = 'page'; return b; }));
   document.getElementById('crumb').textContent = '사암 배당 매니저 > ' + (name === 'admin' ? '관리자' : name);
-  main.replaceChildren(h('section', {className:'panel' + (name === '탐색' ? ' explore' : '')}, h('h2', {}, name === 'admin' ? '관리자' : name), ...(name === '탐색' || name === '내 주식' ? [noticeSlot, todayBox() || '', (drawAsk(), askSlot), name === '탐색' && rankLink()].filter(Boolean) : []), ...(VIEWS[name] || PAGES[name])()));
+  main.replaceChildren(h('section', {className:'panel' + (name === '탐색' ? ' explore' : '')}, h('h2', {}, name === 'admin' ? '관리자' : name), ...(name === '탐색' ? (drawAsk(), [quickBar()]) : name === '내 주식' ? [noticeSlot, todayBox() || '', (drawAsk(), askSlot)] : []), ...(VIEWS[name] || PAGES[name])()));
 }
 addEventListener('keydown', e => {
   if (tour.open || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
@@ -1270,10 +1282,11 @@ const goStep = (name, from, what) => ({at:from, el:`#nav button:nth-child(${Obje
 const CHAPTERS = [
 ['시작', [
   {at:'탐색', title:'👋 처음 오셨나요?', text:'배당주는 조건에 맞게 가지고 있으면 정해진 날에 돈을 나눠 주는 주식입니다. 이 사이트는 이런 일을 도와줍니다.',
-    list:[['🔍', '찾기', '어떤 종목이 언제, 어떤 조건으로 주는지'], ['💼', '확인하기', '내가 가진 주식으로 받을 수 있는지'], ['🛒', '계획하기', '예산으로 몇 주를 언제까지 사야 하는지']], note:'지금부터 연습용 화면입니다. 내 정보는 잠시 가려지고, 바뀌거나 지워지지 않습니다. 숫자는 실제와 다릅니다.'},
+    list:[['🔍', '찾기', '어떤 종목이 언제, 어떤 조건으로 주는지'], ['💼', '확인하기', '내가 가진 주식으로 받을 수 있는지'], ['🛒', '계획하기', '예산으로 몇 주를 사야 하는지']], note:'지금부터 연습용 화면입니다. 내 정보는 잠시 가려지고, 바뀌거나 지워지지 않습니다. 숫자는 실제와 다릅니다.'},
   {at:'탐색', el:'#nav', title:'메뉴는 5개입니다', text:'위쪽 주제 칸을 누르면 궁금한 설명만 골라 볼 수 있습니다.', list:[['💼', '내 주식', '내가 가진 배당주'], ['🔍', '탐색', '모든 배당주 찾기'], ['📅', '달력', '날짜별 배당'], ['🛒', '장바구니', '예산과 살 종목'], ['➕', '등록', '새 배당주 알리기']]}]],
 ['탐색', [
   goStep('탐색', '내 주식', '등록된 모든 배당주를 찾는 화면입니다.'),
+  {at:'탐색', el:'.quick', have:12, ask:true, today:true, title:'🔘 위쪽 버튼', text:'숫자는 확인할 것이 몇 개인지 나타냅니다. 한 번 누르면 아래에 펼쳐지고, 다시 누르면 접힙니다.', list:[['📌', '새 공지', '아직 안 본 소식이 있을 때 나옴'], ['📢', '오늘 배당', '오늘 배당하는 내 종목'], ['💰', '금액 입력', '최근에 받은 배당 금액 적기'], ['🏆', '추천', '환급률이 높은 종목 보기']]},
   {at:'탐색', el:'.panel input[type=search]', then:'.list .card', title:'🔍 이름으로 찾기', text:'종목이나 게임 이름을 쓰면 바로 찾아줍니다. ㅋㅇ처럼 초성만 써도 큐이가 나옵니다.', run:el => typeIn(el, 'ㅋㅇ')},
   {at:'탐색', el:'input[aria-label^="💰"]', then:'.found', title:'💰 예산으로 찾기', text:'쓸 수 있는 돈을 넣으면 그 돈으로 배당 조건을 채울 수 있는 종목만 남습니다. 예시로 50만 원을 넣습니다.', run:el => typeIn(el, '500000')},
   {at:'탐색', el:'.panel .panel', set:() => { main.querySelector('.panel .panel details').open = true; }, title:'🎚️ 골라 보기', list:[['↕️', '가나다순', '눌러서 최소 주식이나 가격 순서로 바꿈'], ['🎮', '상세 필터', '게임이나 필요한 돈으로 고름'], ['⚖️', '전체, 보유 비례 버튼', '돈을 나누는 방법으로 고름'], ['🔄', '필터 초기화', '고른 것을 모두 되돌림']]},
@@ -1291,7 +1304,7 @@ const CHAPTERS = [
     list:[['📈', '환급률', '주식 값에 비해 배당을 얼마나 받았는지. 높을수록 좋음'], ['⚠️', '예상 금액', '실제와 다를 수 있음']]},
   {at:'detail', el:'.panel > button', have:12, tap:true, title:'↩️ 돌아가는 방법', text:'왼쪽 위의 목록으로 버튼을 누르면 보던 목록으로 돌아갑니다.'}]],
 ['환급률 추천', [
-  {at:'탐색', el:'.ranklink', tap:true, title:'👉 환급률 추천 여는 방법', text:'탐색 화면 위쪽의 🏆 환급률 추천을 누르세요.', next:'눌러서 열기 ›'},
+  {at:'탐색', el:'.q-rank', tap:true, title:'👉 환급률 추천 여는 방법', text:'탐색 화면 위쪽의 🏆 추천 버튼을 누르세요.', next:'눌러서 열기 ›'},
   {at:'추천', el:'.rank', title:'🏆 몇 주가 가장 좋을까?', text:'큐이를 몇 주 샀을 때 환급률이 가장 높은지, 돈이 얼마나 필요한지 알려줍니다.', note:'⚠ 여러 사람이 적은 금액으로 계산한 예상이라 틀릴 수 있습니다.'},
   {at:'추천', el:'.seg', title:'🔁 순위 기준 바꾸기', list:[['📆', '일주일 환급률', '일주일 동안 받는 배당을 모두 더해 비교'], ['1️⃣', '1번 환급률', '배당 1번만 놓고 비교']]},
   {at:'추천', el:'.sharerow', title:'🤝 함께 모으기', text:'동의한 사람이 적은 금액만 모읍니다. 같은 배당에 3명 이상 모이면 추천에 나옵니다. 언제든 이곳에서 끄고 보낸 금액을 지울 수 있습니다.'}]],
@@ -1302,7 +1315,7 @@ const CHAPTERS = [
   {at:'내 주식', el:'details.entry', have:0, set:() => { main.querySelector('details.entry').open = true; }, title:'✍️ 직접 입력하기', text:'보유량 직접 입력을 눌러 펼치고, 종목을 찾아 고른 뒤 몇 주인지 적고 저장하세요. 0을 적으면 지워집니다.'},
   {at:'내 주식', el:'.stats', have:12, title:'📊 한눈에 보기', list:[['💼', '보유 종목', '내가 가진 배당주 수'], ['✕', '못 받음', '주식이 모자란 종목 수'], ['✓', '받을 수 있음', '최소 주식을 채운 종목 수']]},
   {at:'내 주식', el:'.list .card .actions button', have:12, tap:true, title:'✎ 수량 고치기', text:'주식을 더 사거나 팔았다면 수량 수정을 눌러 새 주식 수를 적으세요.'},
-  {at:'내 주식', el:'.todaybox', have:12, today:true, title:'📢 오늘의 배당', text:'내 종목이 배당하는 날이면 탐색과 내 주식 위쪽에 이름이 나옵니다. 이름을 누르면 상세 정보가 열립니다.'},
+  {at:'내 주식', el:'.todaybox', have:12, today:true, title:'📢 오늘의 배당', text:'내 종목이 배당하는 날이면 이름이 나옵니다. 탐색에서는 오늘 배당 버튼을 눌러 봅니다. 이름을 누르면 상세 정보가 열립니다.'},
   {at:'내 주식', el:'.ask', have:12, ask:true, run:el => setTimeout(() => el.isConnected && el.querySelector('.pill').click(), 1200), title:'💰 배당을 받았다면', text:'배당한 뒤 일주일 동안 이렇게 물어봅니다. 금액 입력을 누르면 배당 이름과 적는 칸이 나옵니다. 못 받았으면 안 받음을 누르세요.'},
   {at:'내 주식', el:'.income', have:12, got:true, tap:true, title:'👉 모아보기 여는 방법', text:'내 주식의 모아보기를 누르면 지금까지 받은 배당이 나옵니다.', next:'눌러서 열기 ›'},
   {at:'받은 배당', el:'.week', have:12, got:true, title:'📈 일주일 총 환급률', text:'최근 7일에 받은 금액을 그 종목들의 주식 값으로 나눈 값입니다. 금액을 적은 배당만 계산합니다.'},
@@ -1315,7 +1328,7 @@ const CHAPTERS = [
 ['장바구니', [
   goStep('장바구니', '탐색', '살 종목과 예산을 계획하는 화면입니다.'),
   {at:'장바구니', el:'.budget', have:3, title:'💵 예산은 항상 보입니다', text:'쓸 돈을 적으면 필요한 금액과 남는 예산을 계산합니다. 아래로 내려도 위에 계속 보입니다. 예시로 100만 원을 넣습니다.', run:el => typeIn(el.querySelector('input'), '1000000')},
-  {at:'장바구니', el:'.target', have:3, title:'⏰ 몇 주를 언제까지?', list:[['🎯', '목표 배당', '배당이 여러 개면 위 칸에서 받고 싶은 것을 고름'], ['🟠', '2주 더 필요', '더 사야 하는 주식과 금액'], ['⏰', '0시까지 매수', '이때까지 사야 다음 배당의 보유 기간을 채움']]},
+  {at:'장바구니', el:'.target', have:3, title:'🟠 몇 주를 더 살까?', list:[['🎯', '목표 배당', '배당이 여러 개면 위 칸에서 받고 싶은 것을 고름'], ['🟠', '2주 더 필요', '더 사야 하는 주식과 금액']]},
   {at:'장바구니', el:'.tip', have:0, noCart:true, money:'1000000', title:'💡 예산 안에서 추천', text:'남는 예산으로 살 수 있는 종목을 환급률이 높은 순서로 추천합니다. 담기를 누르면 바로 장바구니에 들어갑니다.', note:'⚠ 예상 배당은 틀릴 수 있습니다.'}]],
 ['등록', [
   goStep('등록', '장바구니', '목록에 없는 배당주를 알리거나 틀린 정보를 고치는 화면입니다.'),
@@ -1362,7 +1375,7 @@ function tourStep(i) {
     got:s.got ? {[CUI]:{[gotKey(rec)]:{...rec, name:'큐이', amt:24000, qty:12}}} : {}, subs:s.subs ? [['auto', '등록'], ['pending', '수정']].map(([state, kind]) => ({key:state, name:'큐이', kind, at:Date.now(), state})) : []};
   if (s.today) cui.stock.dividends[0].days = [new Date().getDay()];
   stocks = [cui.stock, ...sampleOthers()];
-  holdings = s.have ? {[CUI]:s.have} : {}; cart = s.noCart ? {} : {[CUI]:'수요 배당'}; budget = s.money || ''; month = s.wed ? wed : new Date(); picked = s.wed ? wed.getDate() : 0; onlyMine = false; importBox.open = false; askOpen = true; rankMode = 'week';
+  holdings = s.have ? {[CUI]:s.have} : {}; cart = s.noCart ? {} : {[CUI]:'수요 배당'}; budget = s.money || ''; month = s.wed ? wed : new Date(); picked = s.wed ? wed.getDate() : 0; onlyMine = false; importBox.open = false; askOpen = true; rankMode = 'week'; quick = '';
   for (const k in filters) delete filters[k];
   if (s.q) filters['탐색'] = {q:s.q, sector:'', tab:'', min:'', max:'', sort:'name', money:''};
   opened.clear(); if (s.open) opened.add(CUI + ':수요 배당');
@@ -1386,7 +1399,7 @@ function tourStep(i) {
 function startTour() {
   if (tour.open) return;
   const from = SLUG[tab] ? tab : '탐색';
-  tourBack = {from, stocks, holdings, cart, budget, month, picked, onlyMine, askOpen, rankMode, paste:importBox.querySelector('textarea').value, filters:{...filters}, opened:[...opened], imp:importBox.open};
+  tourBack = {from, stocks, holdings, cart, budget, month, picked, onlyMine, askOpen, rankMode, quick, paste:importBox.querySelector('textarea').value, filters:{...filters}, opened:[...opened], imp:importBox.open};
   spot.hidden = false; document.documentElement.classList.add('touring');
   importBox.querySelector('textarea').value = '';
   tour.setAttribute('aria-labelledby', 'tourTitle');
@@ -1395,7 +1408,7 @@ function startTour() {
 }
 tour.addEventListener('close', () => {   // 끝내기, 건너뛰기, Esc 모두 여기로 옴
   const b = tourBack;
-  demo = null; ({stocks, holdings, cart, budget, month, picked, onlyMine, askOpen, rankMode} = b); importBox.querySelector('textarea').value = b.paste;
+  demo = null; ({stocks, holdings, cart, budget, month, picked, onlyMine, askOpen, rankMode, quick} = b); importBox.querySelector('textarea').value = b.paste;
   for (const k in filters) delete filters[k];
   Object.assign(filters, b.filters); opened.clear(); b.opened.forEach(k => opened.add(k)); importBox.open = b.imp; askSig = ''; askSlot.replaceChildren();
   spot.hidden = true; document.documentElement.classList.remove('touring');
