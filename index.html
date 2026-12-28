@@ -95,9 +95,41 @@ nav{gap:2px}nav button{display:flex;flex-direction:column;align-items:center;gap
 .view{flex:1;min-width:0;overflow:hidden}.track{display:flex;width:max-content}.track button{white-space:nowrap;margin-right:8px;min-height:36px;padding:4px 14px;border-radius:99px}
 .track.run{animation:ticker linear infinite}.view:hover .run,.view:active .run,.view:focus-within .run{animation-play-state:paused}
 @keyframes ticker{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-@media(prefers-reduced-motion:reduce){.track.run{animation:none}.view{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){.track.run{animation:none}.track.run [aria-hidden]{display:none}.view{overflow-x:auto}}
+.track button:last-child{margin-right:8px}.view .run button:focus-visible{outline-offset:-3px}
+.notice{--c:#1d4ed8;display:flex;align-items:flex-start;gap:4px;background:var(--box);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:4px 6px 4px 12px;margin-bottom:8px}
+.notice.k-점검{--c:#b45309}.notice.k-변경{--c:#0e7490}.notice>div,.notice>details{flex:1;min-width:0}.notice .line{color:var(--fg);padding:8px 0;min-height:44px;overflow-wrap:anywhere}
+.notice .kind{background:var(--c);color:#fff;border-radius:99px;padding:2px 10px;margin-right:8px;font-size:.8rem;white-space:nowrap}.notice .sub{font-weight:400;margin-left:8px;white-space:nowrap}
+.notice .body{white-space:pre-wrap;overflow-wrap:anywhere;padding:0 0 10px}.notice .x{border:0;background:none;min-width:44px;min-height:44px;padding:0;color:var(--sub)}
+#bell{position:relative;min-width:48px;padding:4px 10px}#bell span{position:absolute;top:-6px;right:-6px;background:#be123c;color:#fff;border-radius:99px;min-width:20px;padding:0 5px;font-size:.75rem;line-height:20px}
+#main .noticeform textarea{display:block;margin-top:6px;font-weight:400}.noticeform .hint{font-weight:400}
+@media(max-width:767px){.bar>input[type=search]{flex:1 1 100%}.panel .panel .bar>select{min-width:150px}#bell{margin-left:auto;min-height:40px;min-width:44px}header #theme{margin-left:0}header{gap:10px}}
+/* 읽기 쉬운 화면: 이름과 가격 → 상태 → 배당 순서로 크게, 테두리는 적게 */
+:root{--needsoft:#fff7ed;--day:#6d28d9;--daysoft:#f5f3ff}:root[data-theme=dark]{--needsoft:#3a2a12;--day:#c4b5fd;--daysoft:#2a2347}
+.head{flex-wrap:nowrap;align-items:baseline;gap:12px}.head>b{min-width:0}.head .price,.head .when{margin:0 0 0 auto;width:auto;white-space:nowrap}
+.meta b{color:var(--fg)}.recent{margin-top:12px}
+.status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:1.1rem}.status.need{background:var(--needsoft)}.status.okline{background:var(--oksoft)}
+.explore .list .card.owned{border-width:1px 1px 1px 8px;border-color:var(--line);background:var(--panel)}.explore .list .card.owned.st-ok{border-left-color:var(--ok)}.explore .list .card.owned.st-need{border-left-color:var(--warn)}.meta+label{margin-top:12px}
+.list .card .box,.list .card .box.met,.box,.box.met{background:var(--box);border:0;border-left:5px solid var(--c);border-radius:10px;padding:12px 14px;margin-top:10px}
+.boxhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.boxhead>b{font-size:1.1rem}.boxhead .tag{margin:0;border:0;padding:2px 8px}.tag.yes{color:var(--ok);background:var(--oksoft)}.tag.no{color:var(--warn);background:var(--needsoft)}
+.boxhead>b::before{counter-increment:div;content:counter(div);display:inline-block;min-width:1.6em;margin-right:8px;border-radius:99px;background:var(--c);color:#fff;text-align:center;font-size:.85rem}
+.when,:root[data-theme=dark] .when{color:var(--day);margin:0 0 0 auto}.boxhead .when{background:var(--daysoft);border-radius:8px;padding:2px 10px;white-space:nowrap}
+.box .chip{background:var(--panel)}.box .sub{margin-top:8px}
+.actions{margin:10px 0 0}#main .actions{display:flex}.actions .pill{min-height:44px;padding:8px 18px}
+.deadline{background:var(--daysoft);border-radius:10px;padding:8px 12px;margin-top:8px}.deadline b{color:var(--day);font-size:1.1rem;margin-right:8px}.deadline.hot{background:var(--needsoft)}.deadline.hot b{color:var(--warn)}
+.log>div{padding:14px 0;border-top:1px solid var(--line)}.log>div:first-child{border:0;padding-top:0}.log>div:last-child{padding-bottom:0}.log .head b{font-size:1.15rem}.log .memo{margin-top:6px;padding:6px 10px;background:var(--box);border-radius:8px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px;max-width:560px}.days label{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line2);border-radius:10px;cursor:pointer}
+.days input{position:absolute;opacity:0;width:1px;min-height:1px;margin:0}.days label:has(:checked){background:var(--day);border-color:var(--day);color:var(--panel)}.days label:has(:focus-visible){outline:3px solid var(--pink);outline-offset:2px}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:767px){.stats{gap:6px}.stats .card{padding:10px}.stats .big{font-size:1.5rem}.stats .sub{font-size:.82rem;white-space:nowrap}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-10px!important;padding:3px 10px 3px 3px}.chips .pill{flex:none}#main .chips .pill{min-height:44px}
+.head .price{font-size:1.3rem}.form{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;align-items:end}.form.one{grid-template-columns:minmax(0,1fr)}.form>:first-child:nth-last-child(3){grid-column:1/-1}.boxhead .tag{order:3}.form select{padding:10px 8px}}
+.found{font-weight:800;color:var(--pink)}
+.subs>div{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);min-height:64px}.subs>div:first-child{border:0}.subs>div>div{flex:1;min-width:0}.subs .tag{border:0;padding:4px 12px;font-size:.95rem;background:var(--box)}
+.subs .s-pending{background:var(--needsoft);color:var(--warn)}.subs .s-approved,.subs .s-auto{background:var(--oksoft);color:var(--ok)}.subs .s-rejected,.subs .s-canceled{color:var(--bad)}.subs .x{border:0;background:none;min-width:44px;padding:0;color:var(--sub)}
+@media(min-width:768px) and (max-width:900px){header{gap:10px}nav{gap:0}nav button{padding:10px}}
 </style></head><body>
-<header><h1 id="logo">사암 배당 매니저</h1><nav id="nav" aria-label="주 메뉴"></nav><button type="button" id="theme">다크 모드</button></header>
+<header><h1 id="logo">사암 배당 매니저</h1><nav id="nav" aria-label="주 메뉴"></nav><button type="button" id="bell" aria-label="공지">🔔</button><button type="button" id="theme">다크 모드</button></header>
 <div class="sub" id="crumb" style="max-width:1080px;margin:16px auto 0;padding:0 clamp(12px,3vw,32px)"></div><main id="main" aria-live="polite">불러오는 중…</main><div id="toast" role="status"></div>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyvNCY9SrqEcWUzDdqDquFx8-Z-1pk8id3rAxuCpgJbHsuK45Sntxa4Sgpm_5VHfQl1/exec';
@@ -111,7 +143,12 @@ const api = {
   lookup(url) { return this.call(API_URL + '?action=lookup&url=' + encodeURIComponent(url)); },
   enter() { return this.call(API_URL + '?action=enter').then(atLeast1); },
   history(id) { return this.call(API_URL + '?action=history&id=' + encodeURIComponent(id)); },
-  post(body) { return this.call(API_URL, {method:'POST', body:JSON.stringify(body)}); }
+  // 예전 Code.gs는 이 주소에 종목 목록을 돌려주므로 공지 모양인 것만 받음
+  // 예전 Code.gs는 종목 목록(배열)을 돌려주므로 무시
+  results(keys) { return this.call(API_URL + '?action=results&keys=' + encodeURIComponent(keys.join(','))).then(x => Array.isArray(x) ? null : x); },
+  notices() { return this.call(API_URL + '?action=notices').then(x => x.filter(n => n.title && n.kind)); },
+  // 관리자 요청에는 로그인한 적 있는 기기라는 표시를 함께 보냄 (비밀번호는 저장하지 않음)
+  post(body) { if (body.action === 'admin') body = {...body, dev:store.get('dev', '')}; return this.call(API_URL, {method:'POST', body:JSON.stringify(body)}); }
 };
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -155,7 +192,7 @@ function toast(msg, undo) {
   t.replaceChildren(h('div', {}, msg, undo && btn('되돌리기', () => { undo(); t.replaceChildren(); })));
   clearTimeout(timer); timer = setTimeout(() => t.replaceChildren(), 8000);
 }
-const setTheme = v => { document.documentElement.dataset.theme = v; store.set('theme2', v); };
+const setTheme = v => { document.documentElement.dataset.theme = v; document.getElementById('theme').textContent = v === 'dark' ? '밝은 모드' : '다크 모드'; store.set('theme2', v); };
 setTheme(store.get('theme2', 'light'));
 document.getElementById('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 const named = (el, label) => (el.setAttribute('aria-label', label), el);
@@ -165,34 +202,36 @@ const title = s => s.name;
 const chip = t => h('span', {className:'chip'}, t);
 const dayText = d => d.days.length ? '매주 ' + d.days.map(x => DAYS[x]).join('·') + '요일' : '요일 미정';
 const stop = e => e.stopPropagation();
+const opened = new Set();   // 펼쳐 둔 조건: 가격이 바뀌어 다시 그려도 유지
 function conditions(s, d, expanded) {
+  const key = s.id + ':' + divKey(s, d);
   const min = Math.max(1, +d.min || 0);
   const base = [ALLOC[d.alloc], '최소 ' + min + '주' + (s.price ? ' (' + won(min * s.price) + ')' : ''),
     d.cap > 0 && '상한 ' + d.cap + '주', d.floor > 0 && '최소 ' + d.floor.toLocaleString() + '원 보장'].filter(Boolean);
   const rest = rules.extras({...d, cap:0, floor:0});
-  return h('div', {}, base.map(chip), h('div', {className:'when'}, '📅 ' + dayText(d)),
+  return h('div', {}, base.map(chip),
     rest.length > 0 && (expanded ? h('div', {className:'sub'}, rest.join(' · '))
-      : h('details', {onclick:stop, onkeydown:stop}, h('summary', {}, '조건 ' + rest.length + '개'), h('div', {className:'sub'}, rest.join(' · ')))));
+      : h('details', {onclick:stop, onkeydown:stop, open:opened.has(key), ontoggle:e => e.target.open ? opened.add(key) : opened.delete(key)}, h('summary', {}, '조건 ' + rest.length + '개'), h('div', {className:'sub'}, rest.join(' · ')))));
 }
 function tranche(s, d, qtyN, expanded) {
   const n = qtyN ?? (Number(holdings[s.id]) || 0), met = n > 0 && n >= d.min;
-  return h('div', {className:'box a-' + d.alloc + (met ? ' met' : '')}, h('b', {}, d.name || '배당'),
-    n > 0 && h('span', {className:'tag'}, met ? '✓ 받을 수 있음' : '✕ 못 받음'),
+  return h('div', {className:'box a-' + d.alloc + (met ? ' met' : '')}, h('div', {className:'boxhead'}, h('b', {}, d.name || '배당'),
+      n > 0 && (qtyN != null || (s.total || s.dividends.length) > 1) && h('span', {className:'tag ' + (met ? 'yes' : 'no')}, met ? '✓ 받을 수 있음' : '✕ 못 받음'),
+      h('span', {className:'when'}, dayText(d))),
     conditions(s, d, expanded));
 }
 function card(s, inDetail) {
   const click = inDetail ? {} : {tabIndex:0, role:'button', onclick:() => detail(stocks.find(x => x.id === s.id) || s),
     onkeydown:e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); detail(stocks.find(x => x.id === s.id) || s); } }};
   return h('div', {...click, className:'card ' + (rules.can(s) ? 'st-ok' : rules.owned(s) ? 'st-need owned' : 'st-none') + (rules.can(s) ? ' owned' : '')},
-    h('div', {className:'head'}, h('b', {}, title(s)), h('span', {className:'tag'}, s.sector),
-      h('span', {className:'tag'}, rules.owned(s) ? '보유 ' + holdings[s.id] + '주' + collateralText(s.id) : '미보유'), h('span', {className:'price'}, won(s.price))),
-    rules.need(s) > 0 ? h('div', {className:'need'}, rules.need(s) + '주 더 필요 · 약 ' + won(rules.need(s) * s.price)) : h('div', {className:'okline'}, '✓ 받을 수 있음'),
-    h('div', {className:'sub'}, [recentText(s.recent), s.checked && '가격 ' + agoText(s.checked)].filter(Boolean).join(' · ')),
+    h('div', {className:'head'}, h('b', {}, title(s)), h('span', {className:'price'}, won(s.price))),
+    h('div', {className:'sub meta'}, s.sector + ' · ', rules.owned(s) ? h('b', {}, '보유 ' + holdings[s.id] + '주' + collateralText(s.id)) : '미보유'),
+    rules.need(s) > 0 ? h('div', {className:'status need'}, h('span', {}, rules.need(s) + '주 더 필요'), h('span', {}, '약 ' + won(rules.need(s) * s.price))) : h('div', {className:'status okline'}, '✓ 받을 수 있음'),
     s.total > s.dividends.length && h('div', {className:'sub'}, '조건에 맞는 배당 ' + s.dividends.length + '개 표시 (전체 ' + s.total + '개)'),
     s.dividends.map(d => tranche(s, d, undefined, inDetail)),
-    h('div', {className:'bar', onclick:e => e.stopPropagation(), onkeydown:e => e.stopPropagation()},
-      cartButton(s, inDetail), tab === '내 주식' && !inDetail && btn('✎ 수량 수정', () => editQty(s))),
-    inDetail && h('div', {className:'bar'}, h('a', {className:'link', href:'https://372.ro/' + encodeURIComponent(s.id), target:'_blank', rel:'noopener noreferrer'}, '사암증권에서 보기 ↗')));
+    h('div', {className:'sub recent'}, [recentText(s.recent), s.checked && '가격 ' + agoText(s.checked)].filter(Boolean).join(' · ')),
+    h('div', {className:'bar actions', onclick:e => e.stopPropagation(), onkeydown:e => e.stopPropagation()},
+      cartButton(s, inDetail), tab === '내 주식' && !inDetail && btn('✎ 수량 수정', () => editQty(s), 'pill'), inDetail && h('a', {className:'link', href:'https://372.ro/' + encodeURIComponent(s.id), target:'_blank', rel:'noopener noreferrer'}, '사암증권에서 보기 ↗')));
 }
 // 목록: 탐색과 내 주식이 함께 사용
 let loaded = false;
@@ -216,53 +255,62 @@ function agoText(at) {
 }
 const collateralText = id => { const x = store.get('imp', {})[id]; return x?.c && x.q === holdings[id] ? ' (담보 ' + x.c + '주)' : ''; };
 let editQty = null;
+let refreshDetail = () => {};   // 상세 화면에서 카드만 새로 그림
 let inDetail = null, lastLoad = Date.now();
 function listView(source) {
-  const f = filters[tab] ||= {q:'', sector:'', tab:'', min:'', max:'', sort:'name'}, out = h('div', {className:'list'});
+  const f = filters[tab] ||= {q:'', sector:'', tab:'', min:'', max:'', sort:'name', money:''}, out = h('div', {className:'list'});
   const sorts = {name:(a,b)=>a.name.localeCompare(b.name,'ko'), minD:(a,b)=>rules.min(b)-rules.min(a), minA:(a,b)=>rules.min(a)-rules.min(b),
     cutD:(a,b)=>rules.cut(b)-rules.cut(a), cutA:(a,b)=>rules.cut(a)-rules.cut(b)};
   const tabs = [['','전체', () => true], ...Object.entries(ALLOC).map(([k,t]) => [k, t, s => s.dividends.some(d => d.alloc === k)])];
-  const count = h('div', {className:'cap', role:'status'});
+  const count = h('div', {className:'found', role:'status'});
   tabs.splice(1, 0, ['cart', '🛒 장바구니', s => s.id in cart]);
+  const lack = (s, d) => d.min - (Number(holdings[s.id]) || 0);   // 이 배당까지 부족한 주식 수
   const draw = () => {
     const match = s => {
       const all = found(s.name + s.sector, f.q);
       const ds = s.dividends.filter(d => (all || found(d.name, f.q)) && (!ALLOC[f.tab] || d.alloc === f.tab)
+        && (!(+f.money > 0) || (lack(s, d) > 0 && lack(s, d) * s.price <= +f.money))
         && (f.min === '' || d.min * s.price >= +f.min) && (f.max === '' || d.min * s.price <= +f.max));
       return ds.length && {...s, dividends:ds, total:s.dividends.length};
     };
     const rows = source().filter(s => (!f.sector || s.sector === f.sector) && tabs.find(t => t[0] === f.tab)[2](s)).map(match).filter(Boolean).sort(sorts[f.sort]);
-    count.textContent = '결과 ' + rows.length + '개';
+    count.hidden = !(+f.money > 0);
+    count.textContent = won(+f.money) + '으로 살 수 있는 종목 ' + rows.length + '개';
     if (!loaded && !source().length) { out.replaceChildren(...[1, 2, 3].map(() => h('div', {className:'card skeleton'}, h('i'), h('i'), h('i')))); return; }
     out.replaceChildren(...rows.map(s => card(s)));
     if (!rows.length) out.append(h('p', {className:'sub'}, '표시할 종목이 없습니다.'));
   };
   const input = (k, placeholder, type='search') => named(h('input', {type, placeholder, value:f[k], oninput:e => { f[k] = e.target.value; draw(); }}), placeholder);
   const pick = (k, opts, label) => named(select(opts, f[k], e => { f[k] = e.target.value; draw(); }), label);
-  const chips = h('div', {className:'bar'}, tabs.map(([v, t, test]) => btn(t + ' (' + source().filter(test).length + ')', e => {
+  const chips = h('div', {className:'bar chips'}, tabs.map(([v, t, test]) => btn(t + ' (' + source().filter(test).length + ')', e => {
     f.tab = v; [...chips.children].forEach(c => c.classList.toggle('on', c === e.target)); draw(); }, 'pill' + (v === f.tab ? ' on' : ''))));
   draw();
   return [h('div', {className:'panel'}, h('div', {className:'bar'}, input('q','종목 · 게임 이름 검색'),
     pick('sort', [['name','가나다순'],['minD','최소 주식 많은순'],['minA','최소 주식 적은순'],['cutA','최소 배당컷 싼순'],['cutD','최소 배당컷 비싼순']], '정렬'), btn('필터 초기화', () => { delete filters[tab]; const y = scrollY; show(tab); scrollTo(0, y); })),
-    h('details', {open:!!(f.sector || f.min || f.max)}, h('summary', {}, '상세 필터'), h('div', {className:'bar'},
+    tab === '탐색' && h('div', {className:'bar'}, input('money', '💰 예산으로 찾기 (원)', 'number'), count),
+    h('details', {open:f.open ?? !!(f.sector || f.min || f.max), ontoggle:e => { f.open = e.target.open; }}, h('summary', {}, '상세 필터'), h('div', {className:'bar'},
       pick('sector', [['','모든 게임'], ...[...new Set(stocks.map(s => s.sector))].map(x => [x,x])], '게임'),
       input('min','최소컷 가격부터(원)','number'), input('max','최소컷 가격까지(원)','number'))), chips), out];
 }
+const logDate = at => { const d = new Date(String(at).slice(0, 10) + 'T00:00:00'); return isNaN(d) ? String(at) : dateText(d) + ' ' + String(at).slice(11, 16); };
 async function detail(s) {
   const log = h('div', {}, '배당 기록을 불러오는 중');
   inDetail = s.id;
   if (location.hash !== '#stock-' + s.id) history.pushState(null, '', '#stock-' + s.id);
   const page = h('section', {className:'panel'});
   main.replaceChildren(page);
-  page.append(btn('← 목록으로', () => show(tab)), h('h2', {}, title(s)), card(s, true),
+  let info = card(s, true);
+  refreshDetail = x => { const next = card(x, true); info.replaceWith(next); info = next; };
+  page.append(btn('← 목록으로', () => show(tab)), info,
     h('h3', {}, '배당 기록'), log);
   scrollTo(0, 0);
   try {
     const list = await api.history(s.id);
-    log.replaceChildren(...list.map(x => h('div', {className:'card'}, h('b', {}, won(x.net) + ', ' + x.count + '명'),
-      h('div', {className:'sub'}, x.at + ' / ' + allocName(x)),
-      h('div', {className:'sub'}, ['최소 ' + Math.max(1, x.min || 0) + '주', ...rules.extras({...x, basis:x.avg ? 'avg' : '', soldMode:x.sold ? (x.since ? 'last' : 'week') : '', soldPct:x.sold})].filter(Boolean).join(', ')),
-      h('div', {}, x.memo || ''))));
+    log.className = list.length ? 'card log' : '';
+    log.replaceChildren(...list.map(x => h('div', {}, h('div', {className:'head'}, h('b', {}, won(x.net)), h('span', {}, x.count + '명'), h('span', {className:'when'}, logDate(x.at))),
+      h('div', {}, allocName(x)),
+      h('div', {className:'sub'}, ['최소 ' + Math.max(1, x.min || 0) + '주', ...rules.extras({...x, basis:x.avg ? 'avg' : '', soldMode:x.sold ? (x.since ? 'last' : 'week') : '', soldPct:x.sold})].filter(Boolean).join(' · ')),
+      x.memo && h('div', {className:'memo'}, x.memo))));
     if (!list.length) log.textContent = '최근 배당 기록이 없습니다.';
   } catch (e) { log.replaceChildren('기록을 불러오지 못했습니다. ' + e.message + ' ', btn('다시 시도', () => detail(s))); }
 }
@@ -285,7 +333,7 @@ function mine() {
     results.replaceChildren(...all.slice(0, 8).map(x => btn(x.name + ' · ' + x.sector + (rules.owned(x) ? ' (보유 ' + holdings[x.id] + '주)' : ''), () => choose(x))),
       ...(find.value && !all.length ? [h('p', {className:'sub'}, '검색 결과가 없습니다.')] : all.length > 8 ? [h('p', {className:'sub'}, '외 ' + (all.length - 8) + '개. 이름을 더 입력하세요.')] : []));
   };
-  editQty = x => { choose(x); qty.select(); qty.scrollIntoView({block:'center'}); };
+  editQty = x => { entry.open = true; choose(x); qty.select(); qty.scrollIntoView({block:'center'}); };
   find.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing && matches()[0]) choose(matches()[0]); };
   const qty = h('input', {type:'number', min:0, step:1, inputMode:'numeric', onkeydown:e => { if (e.key === 'Enter' && !ok.disabled) ok.click(); }, oninput:() => check()});
   const ok = btn('보유량 저장', () => { const next = {...holdings}; if (+qty.value > 0) next[pickS.value] = +qty.value; else delete next[pickS.value]; set(next); }, 'primary');
@@ -298,8 +346,10 @@ function mine() {
   };
   check();
   const stat = (label, n, cls = '') => h('div', {className:'card ' + cls}, h('div', {className:'sub'}, label), h('div', {className:'big'}, n + '개'));
+  const entry = h('details', {className:'panel', open:!owned().length}, h('summary', {}, '보유량 직접 입력'),
+    h('div', {className:'form one'}, pickS, h('label', {}, '보유량 (0이면 삭제)', qty)), h('div', {className:'bar'}, ok), preview);
   return [importBox, h('div', {className:'stats'}, stat('보유 종목', owned().length), stat('✕ 못 받음', owned().length - can, 'warn'), stat('✓ 받을 수 있음', can, 'ok')),
-    h('div', {className:'form'}, pickS, h('label', {}, '보유량 (0이면 삭제)', qty)), h('div', {className:'bar'}, ok), preview,
+    entry,
     ...(owned().length ? listView(owned) : [h('div', {className:'card empty'}, h('p', {}, '아직 보유한 배당주가 없습니다. 위에서 직접 입력하거나 한 번에 가져오세요.'),
       btn('포트폴리오 가져오기', () => { importBox.open = true; importBox.querySelector('textarea').focus(); }, 'primary'))])];
 }
@@ -365,7 +415,7 @@ function dividendForm(d = {}) {
   ctl('alloc').onchange = ctl('soldMode').onchange = sync; sync();
   const box = h('div', {className:'card'},
     h('div', {className:'form'}, h('label', {}, '배당 이름 (비우면 정기 배당)', name), at('alloc'), at('min'), at('cap')),
-    group('배당 요일', h('div', {className:'bar checks'}, days.map((c, i) => h('label', {}, c, DAYS[i])))),
+    group('배당 요일', h('div', {className:'days'}, days.map((c, i) => h('label', {}, c, DAYS[i])))),
     group('받는 조건', grid('basis','hold','top','floor')),
     group('제외 조건', grid('idle','soldMode','soldPct'), checks('noShort','noLong')),
     h('div', {className:'bar'}, btn('이 배당 빼기', () => { if (box.parentNode.children.length < 2) toast('배당은 1개 이상 필요합니다.'); else if (confirm('이 배당 입력을 뺄까요?')) box.remove(); }, 'danger')));
@@ -384,7 +434,7 @@ function stockForm(s, label, send, withLink) {
     go.disabled = true; go.textContent = '처리 중…';
     try {
       const r = await send(data);
-      msg.textContent = r?.auto ? '✓ 배당 기록과 일치해 바로 등록했습니다.' : withLink ? '✓ 신청했습니다. 관리자가 확인하면 반영됩니다.' : '✓ 저장했습니다.';
+      msg.textContent = r?.auto ? '✓ 배당 기록과 일치해 바로 등록했습니다.' : withLink ? '✓ 신청했습니다. 결과는 이 화면 위의 내 신청 결과에서 볼 수 있습니다.' : '✓ 저장했습니다.';
       toast(msg.textContent);
       if (r?.auto) api.list().then(x => { stocks = x; store.set('cache', x); }).catch(() => {});
     }
@@ -419,14 +469,48 @@ function stockForm(s, label, send, withLink) {
     } catch (e) { helper.textContent = '⚠ ' + e.message; }
   };
   if (withLink && !s) url.addEventListener('change', fill);
-  const root = h('div', {oninput:update, onchange:update, onclick:update}, h('div', {className:'form'}, withLink && [h('label', {}, '종목 이름 (필수)', name), h('label', {}, '종목 링크 (필수)', url)], !withLink && h('label', {}, '이격/의상 이름 (관리용)', outfit)), hint, withLink && h('div', {className:'bar'}, btn('최근 배당에서 자동 채우기', fill, 'primary')), helper, divs,
+  const root = h('div', {oninput:update, onchange:update, onclick:update}, h('div', {className:'form one'}, withLink && [h('label', {}, '종목 이름 (필수)', name), h('label', {}, '종목 링크 (필수)', url)], !withLink && h('label', {}, '이격/의상 이름 (관리용)', outfit)), hint, withLink && h('div', {className:'bar'}, btn('최근 배당에서 자동 채우기', fill, 'primary')), helper, divs,
     h('div', {className:'bar'}, btn('+ 배당 추가', () => divs.append(dividendForm())), go), msg, preview);
   update();
   return root;
 }
 const LINK = /^https:\/\/372\.ro\/\d{1,10}\/?$/;
+// 내 신청 결과: 신청 번호를 이 브라우저에만 보관하고 결과를 물어봄
+const SUB_TEXT = {pending:'⏳ 대기 중', approved:'✓ 승인', auto:'✓ 자동 승인', rejected:'✕ 반려', canceled:'✕ 관리자가 취소', unknown:'확인할 수 없음'};
+const subSlot = h('div');
+const saveSubs = list => { store.set('subs', list.slice(0, 20)); drawSubs(); };
+function drawSubs() {
+  const subs = store.get('subs', []);
+  subSlot.replaceChildren(...(subs.length ? [h('h3', {}, '내 신청 결과'), h('div', {className:'card subs'}, subs.map(x => h('div', {},
+    h('div', {}, h('b', {}, x.name), h('div', {className:'sub'}, x.kind + ' 신청 · ' + dateText(new Date(x.at)))),
+    h('span', {className:'tag s-' + x.state}, SUB_TEXT[x.state] || SUB_TEXT.unknown),
+    x.state === 'pending' ? '' : named(btn('✕', () => saveSubs(store.get('subs', []).filter(y => y.key !== x.key)), 'x'), x.name + ' 신청 결과 지우기'))))] : []));
+}
+let subAt = 0;
+async function checkSubs() {
+  subAt = Date.now();
+  const ask = store.get('subs', []).filter(x => x.state === 'pending' || x.state === 'auto').map(x => x.key);
+  if (!ask.length) return;
+  try {
+    const got = await api.results(ask), changed = [];
+    if (!got) return;
+    const next = store.get('subs', []).map(x => {
+      const state = !ask.includes(x.key) ? x.state : got[x.key]?.state || (x.state === 'pending' ? 'unknown' : x.state);
+      if (state !== x.state) changed.push({...x, state});
+      return {...x, state};
+    });
+    if (!changed.length) return;
+    saveSubs(next);
+    toast(changed.map(x => x.name + ' ' + x.kind + ' 신청: ' + SUB_TEXT[x.state]).join(', '));
+  } catch {}
+}
 function register() {
-  const send = b => api.post({action:'submit', ...b});
+  const send = async b => {
+    const id = b.url.match(/(\d+)\/?$/)?.[1], kind = stocks.some(s => s.id === id) ? '수정' : '등록', r = await api.post({action:'submit', ...b});
+    if (r?.key) saveSubs([{key:r.key, name:b.name, kind, at:Date.now(), state:r.auto ? 'auto' : 'pending'}, ...store.get('subs', [])]);
+    return r;
+  };
+  drawSubs(); checkSubs();
   const list = h('div');
   const find = q => list.replaceChildren(...stocks.filter(s => (s.name + s.sector).toLowerCase().includes(q.toLowerCase())).map(s => {
     const slot = h('div');
@@ -440,8 +524,86 @@ function register() {
     return h('div', {className:'card'}, h('div', {className:'head'}, h('b', {}, s.name), h('span', {className:'tag'}, s.sector), h('span', {className:'price'}, toggle)), slot);
   }));
   find('');
-  return [h('h3', {}, '새 종목 등록'), stockForm(null, '등록 신청', send, true), h('h3', {}, '등록된 종목 수정 신청'),
+  return [subSlot, h('h3', {}, '새 종목 등록'), stockForm(null, '등록 신청', send, true), h('h3', {}, '등록된 종목 수정 신청'),
     h('div', {className:'bar'}, named(h('input', {type:'search', placeholder:'종목 · 게임 검색', oninput:e => find(e.target.value)}), '수정할 종목 검색')), list];
+}
+// 공지: 닫은 공지는 이 브라우저에만 기억. 중요 공지는 닫을 수 없음
+const NOTICE_KINDS = ['안내','점검','변경'];
+let notices = store.get('notices', []), adminNotices = null;
+const noticeSlot = h('div');
+const openNotices = () => notices.filter(n => !n.until || Date.parse(n.until + 'T23:59:59+09:00') >= Date.now());
+const isSeen = n => store.get('seen', []).includes(n.key);
+const markSeen = list => { store.set('seen', [...new Set([...store.get('seen', []), ...list.map(n => n.key)])].filter(k => notices.some(n => n.key === k))); drawNotices(); };
+function noticeRow(n, onclose, open) {
+  const line = [h('span', {className:'kind'}, (n.pin ? '중요 · ' : '') + n.kind), n.title, h('span', {className:'sub'}, new Date(n.at).toLocaleDateString('ko-KR', {month:'numeric', day:'numeric'}))];
+  return h('div', {className:'notice k-' + n.kind},
+    n.body ? h('details', {open:!!open}, h('summary', {className:'line'}, line), h('div', {className:'body'}, n.body)) : h('div', {className:'line'}, h('b', {}, line)),
+    onclose && named(btn('✕', onclose, 'x'), n.title + ' 공지 닫기'));
+}
+function drawNotices() {
+  const all = openNotices(), fresh = all.filter(n => !isSeen(n)), top = all.filter(n => n.pin || !isSeen(n)), bell = document.getElementById('bell');
+  noticeSlot.replaceChildren(...top.slice(0, 2).map(n => noticeRow(n, !n.pin && (() => markSeen([n])))),
+    ...(top.length > 2 ? [btn('공지 ' + (top.length - 2) + '개 더 보기', () => show('공지'), 'pill')] : []));
+  if (top.length > 2) noticeSlot.lastChild.style.marginBottom = '12px';
+  bell.replaceChildren('🔔', ...(fresh.length ? [h('span', {}, String(fresh.length))] : []));
+  named(bell, '공지' + (fresh.length ? ', 새 공지 ' + fresh.length + '개' : ''));
+}
+function noticeView() {
+  const all = openNotices();
+  markSeen(all);
+  return all.length ? all.map(n => noticeRow(n, null, true)) : [h('p', {className:'sub'}, '올라온 공지가 없습니다.')];
+}
+let noticeAt = 0;
+async function loadNotices() {
+  noticeAt = Date.now();
+  try {
+    const next = await api.notices();
+    if (JSON.stringify(next) === JSON.stringify(notices)) return drawNotices();
+    notices = next; store.set('notices', next);
+    if (tab === '공지' && !inDetail) show(tab); else drawNotices();
+  } catch {}
+}
+// 관리자 화면의 공지 탭
+function noticeAdmin(redraw) {
+  const slot = h('div'), rows = h('div'), msg = h('p', {role:'status'});
+  const call = async (body, done) => {
+    adminNotices = await api.post({action:'admin', pw, ...body});
+    if (done) { toast(done); loadNotices(); }
+    redraw();
+  };
+  const explain = e => e.message === '대상이 없습니다.' ? 'Code.gs를 새 버전으로 배포하면 공지를 쓸 수 있습니다.' : e.message;
+  const form = n => {
+    const title = h('input', {value:n?.title || '', maxLength:60, placeholder:'예: 오늘 밤 10시에 점검합니다'}), body = h('textarea', {value:n?.body || '', maxLength:1000, rows:4});
+    const kind = select(NOTICE_KINDS.map(k => [k, k]), n?.kind || '안내'), until = h('input', {type:'date', value:n?.until || ''}), pin = h('input', {type:'checkbox', checked:!!n?.pin});
+    const read = () => ({title:title.value.trim(), body:body.value.trim(), kind:kind.value, until:until.value, pin:pin.checked});
+    const view = h('div'), err = h('p', {role:'status'}), update = () => view.replaceChildren(noticeRow({at:n?.at || Date.now(), ...read(), title:read().title || '제목'}, null, true));
+    const go = btn(n ? '수정 저장' : '공지 올리기', async () => {
+      if (!read().title) { err.textContent = '⚠ 공지 제목을 입력하세요.'; title.focus(); return; }
+      go.disabled = true; err.textContent = '처리 중…';
+      try { await call({op:'noticeSave', key:n?.key || '', ...read()}, n ? '공지를 수정했습니다.' : '공지를 올렸습니다.'); }
+      catch (e) { err.textContent = '⚠ ' + explain(e); go.disabled = false; }
+    }, 'primary');
+    update();
+    return h('div', {className:'card noticeform', oninput:update, onchange:update}, h('b', {}, n ? '공지 수정' : '새 공지'),
+      h('div', {className:'form'}, h('label', {}, '제목', title), h('label', {}, '종류', kind), h('label', {}, '이 날짜까지 보이기 (비우면 계속)', until)),
+      h('label', {}, '내용 (선택)', body), h('div', {className:'checks'}, h('label', {}, pin, h('span', {}, '중요 공지 (맨 위에 두고 닫을 수 없음)'))),
+      h('h4', {}, '미리보기'), view, h('div', {className:'bar'}, go, n && btn('취소', () => slot.replaceChildren(form()))), err);
+  };
+  slot.append(form());
+  if (!adminNotices) { rows.append(h('p', {className:'sub'}, '불러오는 중…')); call({op:'notices'}).catch(e => rows.replaceChildren(h('p', {className:'need'}, '⚠ ' + explain(e)))); }
+  else rows.append(...adminNotices.map(n => {
+    const over = n.until && !(Date.parse(n.until + 'T23:59:59+09:00') >= Date.now());
+    return h('div', {className:'card'}, noticeRow(n, null, true),
+      h('div', {className:'sub'}, over ? '기한이 지나 이용자에게 보이지 않습니다 (' + n.until + ')' : n.until ? n.until + '까지 보임' : '계속 보임'),
+      h('div', {className:'bar'}, btn('고치기', () => { slot.replaceChildren(form(n)); slot.scrollIntoView({block:'center'}); }),
+        btn('삭제', async e => {
+          if (!confirm('이 공지를 삭제할까요?')) return;
+          const b = e.target; b.disabled = true;
+          try { await call({op:'noticeDelete', key:n.key}, '공지를 삭제했습니다.'); } catch (x) { b.disabled = false; msg.textContent = '⚠ ' + explain(x); }
+        }, 'danger')));
+  }));
+  if (adminNotices && !adminNotices.length) rows.append(h('p', {className:'sub'}, '아직 올린 공지가 없습니다.'));
+  return h('div', {}, slot, msg, h('h3', {}, '올린 공지'), rows);
 }
 let adminRows = null, adminTab = '', adminQ = '';
 const KIND = {add:'등록 신청', edit:'수정 신청', auto:'자동 승인', done:'등록된 종목'};
@@ -449,8 +611,8 @@ const divChips = d => [ALLOC[d.alloc], d.min && '최소 ' + d.min + '주', ...ru
 const FIELD_TEXT = {
   '배당 이름': d => d.name, '나누는 방법': d => ALLOC[d.alloc], '최소 주식': d => d.min ? d.min + '주' : '없음', '계산 상한': d => d.cap ? d.cap + '주' : '없음',
   '보유 기간': d => d.hold ? d.hold + '일' : '없음', '미접속 제외': d => d.idle ? d.idle + '일' : '없음',
-  '판 주주 제외': d => d.soldMode ? (d.soldMode === 'week' ? '최근 7일 ' : '직전 배당 이후 ') + d.soldPct + '%' : '없음',
-  '숏 주주 제외': d => d.noShort ? '최근 ' + (d.noShort === true ? 7 : d.noShort) + '일' : '없음', '주식 수 기준': d => d.basis === 'avg' ? '30일 평균' : '지금 보유',
+  '판 주주 제외': d => d.soldMode ? (d.soldMode === 'week' ? '최근 ' + (+d.hold || 7) + '일 ' : '직전 배당 이후 ') + d.soldPct + '%' : '없음',
+  '숏 주주 제외': d => d.noShort ? '최근 ' + (+d.hold || 7) + '일' : '없음', '2배 롱 주주 제외': d => d.noLong ? '최근 ' + (+d.hold || 7) + '일' : '없음', '주식 수 기준': d => d.basis === 'avg' ? '30일 평균' : '지금 보유',
   '보유 상위': d => d.top ? d.top + '%' : '없음', '최소 금액': d => d.floor ? won(d.floor) : '없음',
   '배당 요일': d => d.days.length ? d.days.map(x => DAYS[x]).join('·') : '미정'};
 const full = list => list.map(d => h('div', {className:'box'}, h('b', {}, d.name), h('div', {}, divChips(d).map(t => h('span', {className:'chip'}, t)))));
@@ -518,6 +680,10 @@ function admin() {
     if (!adminRows) return login();
     const count = k => adminRows.filter(r => kindOf(r) === k).length;
     if (!adminTab) adminTab = Object.keys(KIND).find(count) || 'add';
+    const pills = () => h('div', {className:'bar'}, Object.entries(KIND).map(([k, t]) => btn(t + ' ' + count(k), () => { adminTab = k; draw(); }, 'pill' + (k === adminTab ? ' on' : ''))),
+      btn('📢 공지', () => { adminTab = 'notice'; draw(); }, 'pill' + (adminTab === 'notice' ? ' on' : '')));
+    const lockBtn = btn('잠그기', () => { pw = ''; adminRows = adminNotices = null; adminTab = adminQ = ''; state.replaceChildren(); draw(); });
+    if (adminTab === 'notice') return out.replaceChildren(pills(), h('div', {className:'bar'}, lockBtn), noticeAdmin(() => { if (adminTab === 'notice' && adminRows) draw(); }));
     const drawList = () => {
       const rows = adminRows.filter(r => kindOf(r) === adminTab && found(r.name + r.sector, adminQ));
       if (adminTab === 'done') rows.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
@@ -525,15 +691,15 @@ function admin() {
       if (!rows.length) list.append(h('p', {className:'sub'}, adminQ ? '검색 결과가 없습니다.' : KIND[adminTab] + '이(가) 없습니다.'));
     };
     out.replaceChildren(
-      h('div', {className:'bar'}, Object.entries(KIND).map(([k, t]) => btn(t + ' ' + count(k), () => { adminTab = k; draw(); }, 'pill' + (k === adminTab ? ' on' : '')))),
+      pills(),
       h('div', {className:'bar'}, named(h('input', {type:'search', value:adminQ, placeholder:'종목 · 게임 검색', oninput:e => { adminQ = e.target.value; drawList(); }}), '관리 종목 검색'),
-        btn('새로고침', () => run().catch(fail)), btn('잠그기', () => { pw = ''; adminRows = null; adminTab = adminQ = ''; state.replaceChildren(); draw(); })),
+        btn('새로고침', () => run().catch(fail)), lockBtn),
       list);
     drawList();
   };
   const login = () => {
     const pass = h('input', {type:'password', placeholder:'관리자 비밀번호', autocomplete:'current-password', onkeydown:e => { if (e.key === 'Enter') go.click(); }});
-    const go = btn('들어가기', async () => { pw = pass.value; go.disabled = true; try { await run(); } catch (e) { fail(e); go.disabled = false; } }, 'primary');
+    const go = btn('들어가기', async () => { pw = pass.value; go.disabled = true; try { await run(); api.post({action:'admin', op:'device', pw}).then(x => { if (typeof x === 'string') store.set('dev', x); }).catch(() => {}); } catch (e) { fail(e); go.disabled = false; } }, 'primary');
     out.replaceChildren(h('div', {className:'bar'}, named(pass, '관리자 비밀번호'), go));
   };
   draw();
@@ -589,7 +755,7 @@ const importBox = (() => {
         select([['', '건너뛰기'], ...r.list.map(c => [c[0], c[4] + ' · ' + c[1] + ' · ' + won(c[2])])], '', e => r.hit = r.list.find(c => c[0] === e.target.value))));
       const missing = items.filter(r => !r.list.length).map(r => r.name);
       result.replaceChildren(h('p', {}, h('b', {}, '읽은 항목 ' + items.length + '개'), unsure.length ? ' · 아래 ' + unsure.length + '개는 직접 골라주세요.' : ''),
-        h('div', {className:'form'}, unsure),
+        h('div', {className:'form one'}, unsure),
         missing.length ? h('p', {className:'sub'}, '못 찾은 종목: ' + missing.join(', ')) : '',
         h('div', {className:'bar'}, btn('내 주식에 저장', () => {
           const all = Object.values(saveImport(items.filter(r => r.hit).map(r => ({...r, id:r.hit[0]}))));
@@ -617,16 +783,40 @@ let cart = store.get('cart', {}), budget = store.get('budget', '');   // cart: �
 const saveCart = () => store.set('cart', cart);
 store.get('fav', []).forEach(id => { if (!(id in cart)) cart[id] = ''; });
 saveCart(); store.set('fav', []);
+// 배당 구분 이름: 같은 이름이 여러 개면 두 번째부터 '이름#2'처럼 번호를 붙임
+function divKey(s, d) {
+  const all = (stocks.find(x => x.id === s.id) || s).dividends || [], i = all.indexOf(d);
+  const n = all.slice(0, i + 1).filter(x => x.name === d.name).length;
+  return n > 1 ? d.name + '#' + n : d.name;
+}
+// 매수 마감: 배당일에서 보유 기간을 뺀 날의 0시. 30일 평균 기준은 30일로 계산. left는 마감까지 남은 밤의 수
+function buyBy(d, now = new Date()) {
+  if (!d.days.length) return null;
+  const hold = d.basis === 'avg' ? Math.max(30, +d.hold || 0) : +d.hold || 0;
+  for (let i = hold + 1; ; i++) {
+    const pay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    if (d.days.includes(pay.getDay())) return {pay, hold, by:new Date(now.getFullYear(), now.getMonth(), now.getDate() + i - hold), left:i - hold};
+  }
+}
+const dateText = d => (d.getMonth() + 1) + '/' + d.getDate() + '(' + DAYS[d.getDay()] + ')';
+function buyText(d) {
+  const x = buyBy(d);
+  if (!x) return [h('div', {className:'sub'}, '배당 요일이 미정이라 마감일을 알 수 없습니다.')];
+  const soon = ['', '오늘 밤 12시', '내일 밤 12시'][x.left];
+  return [h('div', {className:'deadline' + (x.left === 1 ? ' hot' : '')}, h('b', {}, '⏰ ' + dateText(x.by) + ' 0시까지 매수'), soon && h('span', {className:'tag'}, soon),
+    h('div', {className:'sub'}, dateText(x.pay) + ' 배당 · ' + (d.basis === 'avg' ? '30일 평균 기준' : x.hold ? x.hold + '일 보유' : '보유 기간 없음')))];
+}
 function cartButton(s, inDetail) {
   const on = s.id in cart;
   return btn(on ? '🛒 담김' : '🛒 담기', () => {
-    if (on) delete cart[s.id]; else cart[s.id] = s.dividends[0].name;
-    saveCart(); const y = scrollY; inDetail ? detail(stocks.find(x => x.id === s.id)) : show(tab); scrollTo(0, y);
+    if (on) delete cart[s.id]; else cart[s.id] = divKey(s, s.dividends[0]);
+    saveCart(); if (inDetail) return refreshDetail(stocks.find(x => x.id === s.id) || s);
+    const y = scrollY; show(tab); scrollTo(0, y);
   }, on ? 'pill on' : 'pill');
 }
 function cartView() {
   const items = stocks.filter(s => s.id in cart), sum = h('div', {className:'card', role:'status'});
-  const target = s => s.dividends.find(d => d.name === cart[s.id]) || s.dividends[0];
+  const target = s => s.dividends.find(d => divKey(s, d) === cart[s.id]) || s.dividends[0];
   const need = s => Math.max(0, target(s).min - (Number(holdings[s.id]) || 0));
   const total = () => {
     const cost = items.reduce((a, s) => a + need(s) * s.price, 0), left = Number(budget) - cost;
@@ -637,22 +827,23 @@ function cartView() {
   const money = h('input', {type:'number', min:0, value:budget, placeholder:'예: 1000000', oninput:e => { budget = e.target.value; store.set('budget', budget); total(); }});
   if (!items.length) return [h('div', {className:'card empty'}, h('p', {}, '담은 종목이 없습니다. 종목 카드의 🛒 담기를 눌러주세요.'), btn('탐색하러 가기', () => show('탐색'), 'primary'))];
   return [h('label', {}, '내 예산 (원)', money), sum, ...items.map(s => {
-    const line = h('div', {className:'need'}), draw = () => line.textContent = need(s) ? need(s) + '주 · ' + won(need(s) * s.price) : '✓ 이미 채웠습니다';
+    const line = h('div'), draw = () => line.replaceChildren(...(need(s) ? [h('div', {className:'status need'}, h('span', {}, need(s) + '주 더 필요'), h('span', {}, won(need(s) * s.price))), ...buyText(target(s))] : [h('div', {className:'status okline'}, '✓ 이미 채웠습니다')]));
     draw();
-    return h('div', {className:'card'}, h('div', {className:'head'}, h('b', {}, s.name), h('span', {className:'tag'}, s.sector), h('span', {className:'price'}, won(s.price))),
-      h('label', {}, '목표 배당', select(s.dividends.map(d => [d.name, d.name + ' · 최소 ' + d.min + '주']), target(s).name, e => { cart[s.id] = e.target.value; saveCart(); draw(); total(); })),
+    return h('div', {className:'card'}, h('div', {className:'head'}, h('b', {}, s.name), h('span', {className:'price'}, won(s.price))), h('div', {className:'sub meta'}, s.sector),
+      h('label', {}, '목표 배당', select(s.dividends.map(d => [divKey(s, d), d.name + ' · 최소 ' + d.min + '주 · ' + dayText(d)]), divKey(s, target(s)), e => { cart[s.id] = e.target.value; saveCart(); draw(); total(); })),
       line, h('div', {className:'bar'}, btn('상세 보기', () => detail(s)), btn('빼기', () => { delete cart[s.id]; saveCart(); show('장바구니'); }, 'danger')));
   })];
 }
 const ICONS = {'내 주식':'💼', '탐색':'🔍', '달력':'📅', '장바구니':'🛒', '등록':'➕'};
 const VIEWS = {'내 주식':mine, '탐색':() => listView(() => stocks), '달력':calendar, '장바구니':cartView, '등록':register};
-const SLUG = {'내 주식':'my', '탐색':'explore', '달력':'calendar', '장바구니':'cart', '등록':'register'};
+const PAGES = {admin, '공지':noticeView};   // 메뉴에 없는 화면
+const SLUG = {'내 주식':'my', '탐색':'explore', '달력':'calendar', '장바구니':'cart', '등록':'register', '공지':'notice'};
 // 오늘의 배당: 한 줄. 모바일이거나 자리가 부족하면 오른쪽으로 흐르는 전광판
 function todayBox() {
   const w = new Date().getDay(), list = stocks.filter(s => rules.owned(s) && s.dividends.some(d => d.days.includes(w)));
   if (!list.length) return false;
   const items = () => list.map(s => btn(s.name, () => detail(s)));
-  const track = h('div', {className:'track'}, items()), view = h('div', {className:'view'}, track);
+  const track = h('div', {className:'track'}, items()), view = h('div', {className:'view', ontouchstart() {}}, track);   // 아이폰은 터치 처리기가 있어야 :active가 작동
   requestAnimationFrame(() => {
     const width = track.scrollWidth;
     if (!width || (width <= view.clientWidth && !matchMedia('(max-width:767px)').matches)) return;
@@ -660,7 +851,9 @@ function todayBox() {
     const times = Math.ceil(view.clientWidth / width) || 1;
     const copies = n => [...Array(n)].flatMap(items).map(b => (b.tabIndex = -1, b.ariaHidden = 'true', b));
     track.append(...copies(times * 2 - 1));
-    track.style.animationDuration = Math.max(8, width * times / 45) + 's';
+    const sec = Math.max(8, width * times / 45);
+    track.style.animationDuration = sec + 's';
+    track.style.animationDelay = -(Date.now() / 1000 % sec) + 's';   // 화면이 새로 그려져도 처음으로 돌아가지 않음
     track.classList.add('run');
   });
   return h('div', {className:'todaybox'}, h('b', {}, '📢 오늘의 배당'), view);
@@ -675,7 +868,7 @@ function show(name) {
   if (SLUG[name]) history.replaceState(null, '', '#' + SLUG[name]);
   document.getElementById('nav').replaceChildren(...Object.keys(VIEWS).map(n => { const b = btn(n, () => show(n), n === name ? 'on' : ''); b.prepend(h('i', {className:'ico', ariaHidden:'true'}, ICONS[n])); if (n === name) b.ariaCurrent = 'page'; return b; }));
   document.getElementById('crumb').textContent = '사암증권 배당주 매니저 > ' + (name === 'admin' ? '관리자' : name);
-  main.replaceChildren(h('section', {className:'panel' + (name === '탐색' ? ' explore' : '')}, h('h2', {}, name === 'admin' ? '관리자' : name), (name === '탐색' || name === '내 주식') && todayBox() || '', ...(name === 'admin' ? admin() : VIEWS[name]())));
+  main.replaceChildren(h('section', {className:'panel' + (name === '탐색' ? ' explore' : '')}, h('h2', {}, name === 'admin' ? '관리자' : name), ...(name === '탐색' || name === '내 주식' ? [noticeSlot, todayBox() || ''] : []), ...(VIEWS[name] || PAGES[name])()));
 }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
@@ -688,6 +881,8 @@ addEventListener('keydown', e => {
 });
 const EVERY = 60000;   // 우리 서버만 확인 (사암증권 요청과 무관)
 async function autoRefresh() {
+  if (!document.hidden && Date.now() - noticeAt > 5 * 60000) loadNotices();
+  if (!document.hidden && Date.now() - subAt > 5 * 60000) checkSubs();
   if (document.hidden || Date.now() - lastLoad < EVERY - 1000) return;
   lastLoad = Date.now();
   try { apply(await api.list()); } catch {}
@@ -698,13 +893,15 @@ function apply(next) {
   if (tab === '등록' || tab === 'admin' || document.activeElement?.matches('input,select,textarea')) { lastLoad = 0; return; }
   stocks = next; store.set('cache', stocks); announce();
   const y = scrollY, open = inDetail && stocks.find(x => x.id === inDetail);
-  open ? detail(open) : show(tab);
+  if (open) return refreshDetail(open);
+  show(tab);
   scrollTo(0, y);
 }
 setInterval(autoRefresh, 15000);
 // 들어올 때(다시 돌아올 때 포함) 최신 가격 요청
 const enter = () => api.enter().then(apply).catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) enter(); });
+document.getElementById('bell').onclick = () => show('공지');
 let taps = [];
 document.getElementById('logo').onclick = () => { taps = [...taps.filter(t => Date.now() - t < 2500), Date.now()]; if (taps.length >= 5) { taps = []; show('admin'); } };
 // 바. 맨 위로
@@ -713,7 +910,7 @@ up.hidden = true; document.body.append(up);
 addEventListener('scroll', () => { up.hidden = scrollY < 600; }, {passive:true});
 
 let pending = location.hash.startsWith('#stock-') ? location.hash.slice(7) : '';
-route();
+route(); drawNotices(); loadNotices(); if (tab !== '등록') checkSubs();
 api.list().then(d => {
   stocks = d; loaded = true; store.set('cache', d);
   const s = stocks.find(x => x.id === pending);
