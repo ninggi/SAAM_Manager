@@ -72,17 +72,26 @@ button.up{position:fixed;right:16px;bottom:90px;z-index:8;border-radius:99px;wid
 .agenda{display:block}.agenda details button,.agenda>button{display:block;width:100%;text-align:left;margin-top:8px}.agenda button.mine{background:var(--oksoft);border-color:var(--okline)}
 @media(min-width:768px){.day{height:144px;overflow:hidden}.day .events button{min-height:30px;padding:2px 6px;margin-top:4px;line-height:1.3}}
 @media(prefers-reduced-motion:reduce){.skeleton i{animation:none}}
+.when{color:#6d28d9;font-weight:800;margin-top:8px}:root[data-theme=dark] .when{color:#c4b5fd}
+.head b{font-size:1.4rem}.need,.okline{font-size:1.15rem}.box .chip{font-size:1rem;background:var(--box)}
+.list .box,.list .box.met{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;margin-top:12px}
+.list .card.card.st-ok{border-left:8px solid var(--ok)}.list .card.card.st-need{border-left:8px solid var(--warn)}.list .card.card.st-none{border-left:8px solid var(--line2)}
+@media(min-width:900px){.list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.head .price{width:100%;margin-left:0}}
+.preset{display:block;width:100%;text-align:left;margin-top:8px}.preset span{display:block;font-weight:400}
 </style></head><body>
 <header><h1 id="logo">사암 배당 매니저</h1><nav id="nav" aria-label="주 메뉴"></nav><button type="button" id="theme">다크 모드</button></header>
 <div class="sub" id="crumb" style="max-width:1080px;margin:16px auto 0;padding:0 clamp(12px,3vw,32px)"></div><main id="main" aria-live="polite">불러오는 중…</main><div id="toast" role="status"></div>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyvNCY9SrqEcWUzDdqDquFx8-Z-1pk8id3rAxuCpgJbHsuK45Sntxa4Sgpm_5VHfQl1/exec';
 
+// 최소 0주는 1주로 취급
+const atLeast1 = list => list.map(s => ({...s, dividends:s.dividends.map(d => ({...d, min:Math.max(1, +d.min || 0)}))}));
 // 데이터 접근
 const api = {
   async call(url, opt) { const r = await (await fetch(url, opt)).json(); if (!r.ok) throw Error(r.error); return r.data; },
-  list() { return this.call(API_URL); },
-  enter() { return this.call(API_URL + '?action=enter'); },
+  list() { return this.call(API_URL).then(atLeast1); },
+  lookup(url) { return this.call(API_URL + '?action=lookup&url=' + encodeURIComponent(url)); },
+  enter() { return this.call(API_URL + '?action=enter').then(atLeast1); },
   history(id) { return this.call(API_URL + '?action=history&id=' + encodeURIComponent(id)); },
   post(body) { return this.call(API_URL, {method:'POST', body:JSON.stringify(body)}); }
 };
@@ -119,7 +128,7 @@ const won = n => Math.round(n).toLocaleString() + '원';
 const btn = (t, onclick, cls='') => h('button', {type:'button', className:cls, onclick}, t);
 const select = (opts, value, onchange) => { const s = h('select', {onchange}, opts.map(([v,t]) => h('option', {value:v}, t))); s.value = value; return s; };
 
-let stocks = store.get('cache', []), holdings = store.get('holdings', {}), tab = '탐색', pw = '';
+let stocks = atLeast1(store.get('cache', [])), holdings = store.get('holdings', {}), tab = '탐색', pw = '';
 const main = document.getElementById('main');
 let timer;
 function toast(msg, undo) {
@@ -138,10 +147,13 @@ const chip = t => h('span', {className:'chip'}, t);
 const dayText = d => d.days.length ? '매주 ' + d.days.map(x => DAYS[x]).join('·') + '요일' : '요일 미정';
 const stop = e => e.stopPropagation();
 function conditions(s, d, expanded) {
-  const base = [ALLOC[d.alloc], d.min && '최소 ' + d.min + '주' + (s.price ? ' (' + won(d.min * s.price) + ')' : '')].filter(Boolean);
-  const rest = rules.extras(d), day = h('span', {className:'chip weekly' + (d.days.length ? '' : ' none-day')}, '📅 ' + dayText(d));
-  if (expanded) return h('div', {}, [...base, ...rest].map(chip), day);
-  return h('div', {}, base.map(chip), day, rest.length > 0 && h('details', {onclick:stop, onkeydown:stop}, h('summary', {}, '조건 ' + rest.length + '개'), rest.map(chip)));
+  const min = Math.max(1, +d.min || 0);
+  const base = [ALLOC[d.alloc], '최소 ' + min + '주' + (s.price ? ' (' + won(min * s.price) + ')' : ''),
+    d.cap > 0 && '상한 ' + d.cap + '주', d.floor > 0 && '최소 ' + d.floor.toLocaleString() + '원 보장'].filter(Boolean);
+  const rest = rules.extras({...d, cap:0, floor:0});
+  return h('div', {}, base.map(chip), h('div', {className:'when'}, '📅 ' + dayText(d)),
+    rest.length > 0 && (expanded ? h('div', {className:'sub'}, rest.join(' · '))
+      : h('details', {onclick:stop, onkeydown:stop}, h('summary', {}, '조건 ' + rest.length + '개'), h('div', {className:'sub'}, rest.join(' · ')))));
 }
 function tranche(s, d, qtyN, expanded) {
   const n = qtyN ?? (Number(holdings[s.id]) || 0), met = n > 0 && n >= d.min;
@@ -152,7 +164,7 @@ function tranche(s, d, qtyN, expanded) {
 function card(s, inDetail) {
   const click = inDetail ? {} : {tabIndex:0, role:'button', onclick:() => detail(s),
     onkeydown:e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); detail(s); } }};
-  return h('div', {...click, className:'card' + (rules.owned(s) ? ' owned' : '')},
+  return h('div', {...click, className:'card ' + (rules.can(s) ? 'st-ok' : rules.owned(s) ? 'st-need owned' : 'st-none') + (rules.can(s) ? ' owned' : '')},
     h('div', {className:'head'}, h('b', {}, title(s)), h('span', {className:'tag'}, s.sector),
       h('span', {className:'tag'}, rules.owned(s) ? '보유 ' + holdings[s.id] + '주' + collateralText(s.id) : '미보유'), h('span', {className:'price'}, won(s.price))),
     rules.need(s) > 0 ? h('div', {className:'need'}, rules.need(s) + '주 더 필요 · 약 ' + won(rules.need(s) * s.price)) : h('div', {className:'okline'}, '✓ 받을 수 있음'),
@@ -236,7 +248,7 @@ async function detail(s) {
     const list = await api.history(s.id);
     log.replaceChildren(...list.map(x => h('div', {className:'card'}, h('b', {}, won(x.net) + ', ' + x.count + '명'),
       h('div', {className:'sub'}, x.at + ' / ' + allocName(x)),
-      h('div', {className:'sub'}, [x.min && '최소 ' + x.min + '주', ...rules.extras({...x, basis:x.avg ? 'avg' : '', soldMode:x.sold ? (x.since ? 'last' : 'week') : '', soldPct:x.sold})].filter(Boolean).join(', ')),
+      h('div', {className:'sub'}, ['최소 ' + Math.max(1, x.min || 0) + '주', ...rules.extras({...x, basis:x.avg ? 'avg' : '', soldMode:x.sold ? (x.since ? 'last' : 'week') : '', soldPct:x.sold})].filter(Boolean).join(', ')),
       h('div', {}, x.memo || ''))));
     if (!list.length) log.textContent = '최근 배당 기록이 없습니다.';
   } catch (e) { log.replaceChildren('기록을 불러오지 못했습니다. ' + e.message + ' ', btn('다시 시도', () => detail(s))); }
@@ -372,7 +384,25 @@ function stockForm(s, label, send, withLink) {
       return tranche({id:'', price:s?.price || 0}, d, 0, true);
     }));
   };
-  const root = h('div', {oninput:update, onchange:update, onclick:update}, h('div', {className:'form'}, withLink && [h('label', {}, '종목 이름 (필수)', name), h('label', {}, '종목 링크 (필수)', url)], !withLink && h('label', {}, '이격/의상 이름 (관리용)', outfit)), hint, divs,
+  const helper = h('div', {role:'status'});
+  const fill = async () => {
+    if (!LINK.test(url.value.trim())) { helper.textContent = '먼저 종목 링크를 입력하세요.'; return; }
+    helper.textContent = '불러오는 중…';
+    try {
+      const x = await api.lookup(url.value.trim());
+      name.value = x.name;
+      helper.replaceChildren(h('p', {}, x.presets.length ? '맞는 배당을 눌러 채우세요. 배당 이름과 요일은 확인해 주세요.' : '최근 배당 기록이 없습니다. 직접 입력해 주세요.'),
+        ...x.presets.map(p => h('button', {type:'button', className:'preset', onclick:e => {
+          const only = divs.children.length === 1 && divs.firstChild.read();
+          const form = dividendForm(p.d);
+          if (only && only.name === '정기 배당' && only.min <= 1 && !only.cap) divs.replaceChildren(form); else divs.append(form);
+          e.currentTarget.disabled = true; update();
+        }}, h('b', {}, p.last.slice(5, 10).replace('-', '/') + ' · ' + ALLOC[p.d.alloc] + ' · 최소 ' + p.d.min + '주' + (p.d.cap ? ' · 상한 ' + p.d.cap + '주' : '')),
+          h('span', {className:'sub'}, won(p.net) + ' · ' + p.count + '회' + (p.memo ? ' · ' + p.memo : '')))));
+    } catch (e) { helper.textContent = '⚠ ' + e.message; }
+  };
+  if (withLink && !s) url.addEventListener('change', fill);
+  const root = h('div', {oninput:update, onchange:update, onclick:update}, h('div', {className:'form'}, withLink && [h('label', {}, '종목 이름 (필수)', name), h('label', {}, '종목 링크 (필수)', url)], !withLink && h('label', {}, '이격/의상 이름 (관리용)', outfit)), hint, withLink && h('div', {className:'bar'}, btn('최근 배당에서 자동 채우기', fill, 'primary')), helper, divs,
     h('div', {className:'bar'}, btn('+ 배당 추가', () => divs.append(dividendForm())), go), msg, preview);
   update();
   return root;
@@ -427,7 +457,7 @@ function admin() {
   const run = async (body = {}) => {
     msg.textContent = '처리 중…';
     const rows = await api.post({action:'admin', op:'list', ...body, pw});
-    adminRows = rows; msg.textContent = '';
+    adminRows = atLeast1(rows); msg.textContent = '';
     checkHealth();
     if (body.op) api.list().then(d => { stocks = d; store.set('cache', d); }).catch(() => {});
     draw();
@@ -463,7 +493,7 @@ function admin() {
       const x = await api.post({action:'admin', op:'health', pw}), old = (at, limit) => !at || Date.now() - at > limit;
       const warn = [x.paused && '수집이 중지된 상태입니다.',
         (x.priceError || old(x.priceAt, 30 * 60000)) && '가격 수집 이상 · 마지막 성공 ' + (agoText(x.priceAt) || '없음') + (x.priceError ? ' · ' + x.priceError : ''),
-        (x.historyError || old(x.historyAt, 36 * 3600000)) && '배당 기록 수집 이상 · 마지막 성공 ' + (agoText(x.historyAt) || '없음') + (x.historyError ? ' · ' + x.historyError : '')].filter(Boolean);
+        (x.historyError || old(x.historyAt, 13 * 3600000)) && '배당 기록 수집 이상 · 마지막 성공 ' + (agoText(x.historyAt) || '없음') + (x.historyError ? ' · ' + x.historyError : '')].filter(Boolean);
       state.replaceChildren(...warn.map(t => h('p', {className:'need'}, '⚠ ' + t)));
     } catch {}
   };
