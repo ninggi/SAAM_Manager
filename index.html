@@ -104,7 +104,7 @@ nav{gap:2px}nav button{display:flex;flex-direction:column;align-items:center;gap
 .box .chip{background:var(--panel)}.box .sub{margin-top:8px}
 .actions{margin:10px 0 0}#main .actions{display:flex}.actions .pill{min-height:44px;padding:8px 18px}
 
-.log>div{padding:14px 0;border-top:1px solid var(--line)}.log>div:first-child{border:0;padding-top:0}.log>div:last-child{padding-bottom:0}.log .head b{font-size:1.15rem}.log .memo{margin-top:6px;padding:6px 10px;background:var(--box);border-radius:8px}
+.log>div{padding:14px 0;border-top:1px solid var(--line)}.log>div:first-child{border:0;padding-top:0}.log>div:last-child{padding-bottom:0}.log .head b{font-size:1.15rem}.log .divname{overflow-wrap:anywhere}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px;max-width:560px}.days label{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line2);border-radius:10px;cursor:pointer}
 .days input{position:absolute;opacity:0;width:1px;min-height:1px;margin:0}.days label:has(:checked){background:var(--day);border-color:var(--day);color:var(--panel)}.days label:has(:focus-visible){outline:3px solid var(--pink);outline-offset:2px}
 .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -594,10 +594,10 @@ async function detail(s) {
   try {
     const list = await api.history(s.id);
     log.className = list.length ? 'card log' : '';
-    const item = x => { const el = h('div', {}, h('b', {className:'divname'}, divName(s, x)), h('div', {className:'head'}, h('b', {}, won(x.net)), h('span', {}, x.count + '명'), h('span', {className:'when'}, logDate(x.at))),
+    const item = x => { const el = h('div', {}, h('b', {className:'divname'}, String(x.memo || '').trim() || '멘트 없음'), h('div', {className:'head'}, h('b', {}, won(x.net)), h('span', {}, x.count + '명'), h('span', {className:'when'}, logDate(x.at))),
       h('div', {}, allocName(x)),
       h('div', {className:'sub'}, ['최소 ' + Math.max(1, x.min || 0) + '주', ...rules.extras({...x, basis:x.avg ? 'avg' : '', soldMode:x.sold ? (x.since ? 'last' : 'week') : '', soldPct:x.sold})].filter(Boolean).join(' · ')),
-      x.memo && h('div', {className:'memo'}, x.memo), gotForm(s, x, () => { el.replaceWith(item(x)); drawCalc(); })); return el; };
+      gotForm(s, x, () => { el.replaceWith(item(x)); drawCalc(); })); return el; };
     log.replaceChildren(...list.map(item));
     if (!list.length) log.textContent = '최근 배당 기록이 없습니다.';
   } catch (e) { log.replaceChildren('기록을 불러오지 못했습니다. ' + e.message + ' ', btn('다시 시도', () => detail(s))); }
@@ -1270,7 +1270,7 @@ function sampleCui() {
   const rec = (n, net, count, memo) => ({at:day(n), alloc:'pro_rata', bp:10000, net, count, memo, min:5, cap:50, hold:7, idle:3, noShort:7, noLong:0, avg:false});
   return {stock:{id:CUI, name:'큐이', sector:'트릭컬 리바이브', price:78600, checked:Date.now(), recent:{last:day(0), n:4},
       dividends:[{name:'수요 배당', alloc:'pro_rata', min:5, cap:50, days:[3], hold:7, idle:3, floor:0, top:0, basis:'now', soldMode:'', soldPct:0, noShort:7, noLong:0}]},
-    history:[rec(0, 900000, 52, '이번 주도 감사합니다'), rec(7, 850000, 49, ''), rec(14, 900000, 47, '')]};
+    history:[rec(0, 900000, 52, '이번 주도 감사합니다'), rec(7, 850000, 49, '즐거운 수요일 되세요'), rec(14, 900000, 47, '늘 고맙습니다')]};
 }
 // 연습용 다른 종목. 튜토리얼에는 실제 종목이나 내 자료를 쓰지 않음
 const sampleOthers = () => [['연습 종목 하나', 12000, 'equal', 10, 0, [5]], ['연습 종목 둘', 5000, 'hybrid', 30, 100, [1, 4]]].map(([name, price, alloc, min, cap, days], i) =>
@@ -1298,7 +1298,7 @@ const CHAPTERS = [
   {at:'탐색', el:'.list .card .actions button', q:'큐이', noCart:true, tap:true, title:'🛒 사고 싶으면 담기', text:'이 버튼을 누르면 장바구니에 들어가고, 한 번 더 누르면 빠집니다.'}]],
 ['상세 정보', [
   {at:'탐색', el:'.list .more-info', q:'큐이', have:12, tap:true, title:'👉 상세 정보 여는 방법', text:'종목 카드의 상세 정보 버튼을 누르세요. 모든 조건과 지난 배당 기록이 나옵니다.', next:'눌러서 열기 ›'},
-  {at:'detail', el:'.log > div', have:12, title:'🧾 지난 배당 기록', text:'큐이가 언제, 얼마를 나눠 줬는지 보는 곳입니다.', list:[['🏷️', '수요 배당', '배당 이름'], ['💵', '900,000원 · 52명', '모두 90만 원을 52명이 나눠 받음']]},
+  {at:'detail', el:'.log > div', have:12, title:'🧾 지난 배당 기록', text:'큐이가 언제, 얼마를 나눠 줬는지 보는 곳입니다.', list:[['💬', '이번 주도 감사합니다', '배당할 때 함께 남긴 글'], ['💵', '900,000원 · 52명', '모두 90만 원을 52명이 나눠 받음']]},
   {at:'detail', el:'.log > div details', have:12, set:() => { openLog = true; }, title:'✏️ 받은 금액 적기', text:'배당을 받았다면 기록 아래의 받은 금액 입력을 눌러 금액과 그때 주식 수를 적고 저장하세요. 최소 주식 이상 가지고 있을 때 나옵니다.', run:el => typeIn(el.querySelector('input'), '24000')},
   {at:'detail', el:'.calc', have:12, got:true, title:'🧮 몇 주면 얼마 받을까?', text:'금액을 적으면 다른 주식 수일 때 얼마를 받을지 계산합니다. 12주를 30주로 바꿉니다.', run:el => typeIn(el.querySelector('input'), '30'),
     list:[['📈', '환급률', '주식 값에 비해 배당을 얼마나 받았는지. 높을수록 좋음'], ['⚠️', '예상 금액', '실제와 다를 수 있음']]},
