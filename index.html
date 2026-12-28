@@ -1,7 +1,8 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src https://script.google.com https://script.googleusercontent.com">
-<title>사암 배당 매니저</title>
+<title>사암 배당 매니저 (개인 제작)</title>
+<meta name="description" content="개인이 만든 비공식 프로젝트입니다. 사암증권 공식 서비스가 아닙니다.">
 <style>
 :root{color-scheme:light;--bg:#f3f5f8;--panel:#fff;--box:#f8fafc;--fg:#0f172a;--sub:#475569;--line:#e2e8f0;--line2:#cbd5e1;--pink:#1d4ed8;--soft:#eff6ff;--on:#fff;--ok:#047857;--oksoft:#ecfdf5;--okline:#86efac;--bad:#be123c;--warn:#b45309}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0f1117;--panel:#181b23;--box:#20242e;--fg:#f1f5f9;--sub:#b4becd;--line:#2d3340;--line2:#475063;--pink:#93b4ff;--soft:#1e2a4a;--on:#0f172a;--ok:#6ee7b7;--oksoft:#12322a;--okline:#2f7a60;--bad:#fda4af;--warn:#fcd34d}
@@ -135,19 +136,29 @@ nav{gap:2px}nav button{display:flex;flex-direction:column;align-items:center;gap
 .day{height:66px;align-items:center;padding:4px 0;gap:3px}.day .num{align-self:center}.names{display:none}.marks{display:flex;gap:2px}.marks .mark{min-width:18px;padding:0 4px;font-size:.75rem;line-height:18px}
 .legend{display:block;margin-top:8px}.legend .mark+.mark,.legend .mark:last-of-type{margin-left:12px}.legend .mark:first-child{margin-left:0}}
 /* 상세 정보 버튼, 받은 배당, 튜토리얼 */
+#logo small{display:block;font-size:.72rem;font-weight:600;color:var(--sub);line-height:1.3;letter-spacing:0}footer{max-width:1080px;margin:auto;padding:4px 16px 100px;text-align:center;color:var(--sub);font-size:.92rem}footer b{color:var(--fg)}#main{padding-bottom:20px}.touring #main{padding-bottom:90vh}
+.touring main{padding-bottom:90vh}.ranklink{margin:10px 0}.warnline{font-weight:700}.rank{margin-top:12px}.rank .sub{margin-top:4px}.sharerow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}.sharerow b,.sharerow .sub{display:block}
+.sharebox{width:min(480px,calc(100% - 24px));max-height:90vh;overflow:auto;border:0;border-radius:18px;padding:20px}.sharebox h2{margin:0 0 8px;font-size:1.3rem}.sharebox ul{margin:0 0 14px;padding-left:20px;line-height:1.6}.sharebox .bar button{flex:1 1 180px}
+.divname{display:block;font-weight:800;color:var(--pink)}.week{margin:12px 0}.income strong{color:var(--ok)}
 .actions .more-info{margin-left:auto;background:var(--soft);color:var(--pink);border-color:var(--pink)}.go{font-style:normal;font-size:1.4rem;line-height:1;color:var(--sub);flex:none}.grow{flex:1}
 .preset.on{background:var(--oksoft);border:2px solid var(--ok)}.preset .pick{float:right;font-weight:800;color:var(--pink);margin-left:10px}.preset.on .pick{color:var(--ok)}
 #help,#theme{min-width:48px;padding:4px 10px}
 .income{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left}.income b{display:block;font-size:1.35rem;font-weight:800;color:var(--ok)}.income .sub{font-weight:400}.income .link{flex:none;min-height:40px;border-radius:99px}
 .stats.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}.inc{margin-top:14px}.calbar h3{margin:12px 0 0}.amt{flex:none;text-align:right;color:var(--ok);margin-left:auto}.pay:disabled{opacity:1;cursor:default}.pay>.sub,.pay>.tag{margin-left:auto}
 .ask{background:var(--oksoft);border:1px solid var(--okline);border-radius:14px;padding:2px 14px;margin-bottom:12px}.ask>summary{color:var(--fg)}.askrow{border-top:1px solid var(--okline);padding:4px 0}.askrow .pill{min-height:42px;padding:6px 14px}.askrow>.bar{flex-wrap:nowrap}.askrow>.bar .pill{flex:none}.askrow .grow{min-width:0;overflow-wrap:anywhere}.askrec{background:var(--panel);border-radius:10px;padding:10px 12px;margin-bottom:10px}.askrec summary{display:none}
-#spot{position:fixed;z-index:20;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 200vmax rgba(8,12,24,.62);pointer-events:none}
-#tour{position:fixed;inset:auto 0 12px;margin:0 auto;width:min(520px,calc(100% - 24px));max-height:60vh;overflow:auto;border:0;border-radius:18px;padding:12px 20px 14px;box-shadow:0 12px 40px rgba(0,0,0,.35)}#tour.top{inset:12px 0 auto}#tour::backdrop{background:none}
-#tour h2{font-size:1.25rem;margin:4px 0 6px}#tour p{margin:0 0 8px}#tour .bar{margin:0}#tour .skip{border:0;background:none;color:var(--sub);text-decoration:underline;padding:6px 8px}
+#spot{position:fixed;z-index:20;border:4px solid #facc15;border-radius:16px;box-shadow:0 0 0 200vmax rgba(8,12,24,.66);pointer-events:none;animation:pulse 1.1s ease-in-out infinite alternate}
+#spot.none{left:50%!important;top:0!important;width:0!important;height:0!important;border:0;animation:none}#spot.tap::after{content:"👆";position:absolute;left:50%;top:75%;font-size:2.4rem;line-height:1;animation:tap .7s ease-in-out infinite alternate}
+@keyframes pulse{to{border-color:#fff}}@keyframes tap{to{transform:translateY(12px)}}
+.touring,.touring body{overflow:hidden;overscroll-behavior:none}.touring #toast{display:none}
+#tour{position:fixed;inset:auto 0 14px;margin:0 auto;width:min(560px,calc(100% - 20px));max-height:58vh;border:0;border-radius:18px;padding:14px 18px;box-shadow:0 12px 40px rgba(0,0,0,.4)}#tour[open]{display:flex;flex-direction:column}#tour.tall{max-height:78vh}#tour.top{inset:14px 0 auto}#tour::backdrop{background:none}
+.tourhead{display:flex;align-items:center;gap:10px}.dots{display:flex;gap:3px;flex:1}.dots i{height:6px;flex:1;border-radius:9px;background:var(--line2)}.dots .on{background:var(--pink)}#tour .skip{border:0;background:none;color:var(--sub);text-decoration:underline;padding:4px 6px;min-height:40px}
+.tourbody{overflow-y:auto;overscroll-behavior:contain;min-height:0}#tour h2{font-size:1.3rem;margin:4px 0 6px}#tour p{margin:0 0 8px}#tour ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}#tour li{display:flex;align-items:center;gap:10px;background:var(--box);border-radius:10px;padding:7px 10px}
+.pic{flex:none;width:34px;text-align:center;font-size:1.45rem;line-height:1.2}#tour li b{display:block;line-height:1.35}#tour li div span{color:var(--sub);font-size:.92rem;line-height:1.4;display:block}#tour .tournote{background:var(--soft);border-radius:10px;padding:8px 12px;font-weight:700;font-size:.95rem}#tour .bar{margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){#spot,#spot.tap::after{animation:none}}
 @media(max-width:767px){#help,#theme{min-height:40px;min-width:42px;padding:4px 8px}header{gap:8px}.actions{gap:8px}#main .actions .pill{padding:8px 14px}#main .askrow .pill{padding:6px 11px}.stats.two .big{font-size:1.25rem}.stats.two .sub{white-space:normal}.askrow .bar{gap:6px}.inc{margin-top:10px}}
 </style></head><body>
-<header><h1 id="logo">사암 배당 매니저</h1><nav id="nav" aria-label="주 메뉴"></nav><button type="button" id="bell" aria-label="공지">🔔</button><button type="button" id="help" aria-label="사용법 보기" title="사용법">?</button><button type="button" id="theme"></button></header>
-<div class="sub" id="crumb" style="max-width:1080px;margin:16px auto 0;padding:0 clamp(12px,3vw,32px)"></div><main id="main" aria-live="polite">불러오는 중…</main><div id="toast" role="status"></div>
+<header><h1 id="logo"><span>사암 배당 매니저<small>개인 제작 · 비공식</small></span></h1><nav id="nav" aria-label="주 메뉴"></nav><button type="button" id="bell" aria-label="공지">🔔</button><button type="button" id="help" aria-label="사용법 보기" title="사용법">?</button><button type="button" id="theme"></button></header>
+<div class="sub" id="crumb" style="max-width:1080px;margin:16px auto 0;padding:0 clamp(12px,3vw,32px)"></div><main id="main" aria-live="polite">불러오는 중…</main><footer><b>개인이 만든 프로젝트입니다.</b> 사암증권 공식 서비스가 아닙니다.<br>배당 정보와 예상 금액은 실제와 다를 수 있습니다.</footer><div id="toast" role="status"></div>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyvNCY9SrqEcWUzDdqDquFx8-Z-1pk8id3rAxuCpgJbHsuK45Sntxa4Sgpm_5VHfQl1/exec';
 
@@ -159,17 +170,19 @@ const api = {
   list() { return this.call(API_URL).then(atLeast1); },
   lookup(url) { return this.call(API_URL + '?action=lookup&url=' + encodeURIComponent(url)); },
   enter() { return this.call(API_URL + '?action=enter').then(atLeast1); },
-  history(id) { return this.call(API_URL + '?action=history&id=' + encodeURIComponent(id)); },
+  history(id) { if (demo) return Promise.resolve(demo.history); return this.call(API_URL + '?action=history&id=' + encodeURIComponent(id)); },
   // 예전 Code.gs는 이 주소에 종목 목록을 돌려주므로 공지 모양인 것만 받음
   // 예전 Code.gs는 종목 목록(배열)을 돌려주므로 무시
   results(keys) { return this.call(API_URL + '?action=results&keys=' + encodeURIComponent(keys.join(','))).then(x => Array.isArray(x) ? null : x); },
+  ranks() { if (demo) return Promise.resolve(demo.ranks); return this.call(API_URL + '?action=ranks').then(x => Array.isArray(x) ? null : x); },
   notices() { return this.call(API_URL + '?action=notices').then(x => x.filter(n => n.title && n.kind)); },
   // 관리자 요청에는 로그인한 적 있는 기기라는 표시를 함께 보냄 (비밀번호는 저장하지 않음)
   post(body) { if (body.action === 'admin') body = {...body, dev:store.get('dev', '')}; return this.call(API_URL, {method:'POST', body:JSON.stringify(body)}); }
 };
+let demo = null;   // 튜토리얼의 예시 자료. 있는 동안에는 브라우저에 저장하지 않음
 const store = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  get(k, d) { if (demo && k in demo) return demo[k]; try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { if (demo) { demo[k] = v; return; } try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 // 배당 규칙 (화면과 분리)
 const DAYS = ['일','월','화','수','목','금','토'];
@@ -320,13 +333,26 @@ function listView(source) {
       pick('sector', [['','모든 게임'], ...[...new Set(stocks.map(s => s.sector))].map(x => [x,x])], '게임'),
       input('min','최소컷 가격부터(원)','number'), input('max','최소컷 가격까지(원)','number'))), chips), out];
 }
-// 받은 배당 계산. 금액은 이 브라우저에만 저장: got[종목번호][기록] = {배당 조건, amt:받은 금액, qty:그때 보유}
+// 받은 배당 계산. 금액은 이 브라우저에 저장하고, 동의한 사람만 서버에도 보냄: got[종목번호][기록] = {배당 조건, amt:받은 금액, qty:그때 보유}
 const gotKey = x => x.at + '|' + x.net;
 const gotOf = id => Object.values(store.get('got', {})[id] || {}).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+// 배당 기록과 조건이 같은 등록 배당을 찾음. 사암증권 기록에는 배당 이름이 없음 (index.html과 Code.gs에 같은 내용)
+const allocKey = x => x.alloc !== 'hybrid' || x.bp == null ? x.alloc : x.bp >= 10000 ? 'pro_rata' : x.bp === 0 ? 'equal' : 'hybrid';
+function findDividends(dividends, x) {
+  const alloc = allocKey(x), min = Math.max(1, +x.min || 0), day = new Date(String(x.at).slice(0, 10) + 'T00:00:00Z').getUTCDay();
+  const narrow = (list, test) => { const hit = list.filter(test); return hit.length ? hit : list; };   // 여럿일 때만 더 좁힘
+  let list = dividends.filter(d => d.alloc === alloc && (alloc === 'equal' || (+d.cap || 0) === (+x.cap || 0))
+    && (isMajor(d) ? min > d.min / 2 && min < d.min * 2 : Math.max(1, d.min) === min));   // 대주주 최소 주식은 발행량에 따라 변함
+  list = narrow(list, d => !isMajor(d));
+  for (const k of ['hold', 'idle', 'floor', 'top', 'noShort', 'noLong']) if (x[k] !== undefined) list = narrow(list, d => (+d[k] || 0) === (+x[k] || 0));
+  return narrow(list, d => d.days.includes(day));
+}
+const divNames = (s, x) => [...new Set(findDividends(s?.dividends || [], x).map(d => d.name))];
+const divName = (s, x) => { const names = divNames(s, x); return x.div || names.join(' 또는 ') || '미등록 배당 (' + allocName(x) + ' · 최소 ' + Math.max(1, x.min || 0) + '주)'; };
 function saveGot(id, x, rec, name) {
-  const all = store.get('got', {}), mine = all[id] ||= {};
-  if (rec) mine[gotKey(x)] = {at:x.at, net:x.net, count:x.count, alloc:x.alloc, bp:x.bp, min:Math.max(1, x.min || 0), cap:x.cap || 0, name, ...rec}; else delete mine[gotKey(x)];
-  store.set('got', all);
+  const all = store.get('got', {}), mine = all[id] ||= {}, names = divNames(stocks.find(s => s.id === id), x);
+  if (rec) mine[gotKey(x)] = {at:x.at, net:x.net, count:x.count, alloc:x.alloc, bp:x.bp, min:Math.max(1, x.min || 0), cap:x.cap || 0, name, ...(names.length === 1 && {div:names[0]}), ...rec}; else delete mine[gotKey(x)];
+  store.set('got', all); Share.mark(id + '|' + gotKey(x));
   main.querySelector('.income')?.replaceWith(incomeLink());
 }
 // 받은 금액을 '똑같이 나눈 몫'과 '주식 수에 비례한 몫'으로 나눔
@@ -347,7 +373,7 @@ function gotForm(s, x, redraw, open) {
     const a = Math.floor(+amt.value), q = Math.floor(+qty.value);
     const bad = !(a > 0) ? '받은 금액을 입력하세요.' : a > x.net ? '받은 금액이 이 배당의 총액 ' + won(x.net) + '보다 큽니다.' : !(q >= min) ? '이 배당은 ' + min + '주 이상 있어야 받을 수 있습니다. 그때 보유한 주식 수를 확인하세요.' : '';
     if (bad) { err.textContent = '⚠ ' + bad; return; }
-    saveGot(s.id, x, {amt:a, qty:q}, s.name); redraw();
+    saveGot(s.id, x, {amt:a, qty:q}, s.name); redraw(); Share.ask();
   }, 'primary');
   const p = old && shareOf(old);
   return h('div', {}, old && h('div', {className:'status okline'}, h('span', {}, '받은 금액 ' + won(old.amt) + ' (' + old.qty + '주)'), h('span', {}, '환급률 ' + pctText(old.amt / (old.qty * priceOf(s)) * 100))),
@@ -370,21 +396,27 @@ function gotCalc(s) {
   draw();
   const sum = recs.reduce((a, x) => a + x.amt, 0);
   return h('div', {className:'card calc'}, h('div', {className:'sub'}, '지금까지 입력한 배당 ' + recs.length + '번'), h('div', {className:'big'}, won(sum)),
-    h('div', {className:'form'}, h('label', {}, '계산에 쓸 배당', select(recs.map((x, i) => [i, dateText(new Date(String(x.at).slice(0, 10) + 'T00:00:00')) + ' · 최소 ' + x.min + '주']), 0, e => { r = recs[e.target.value]; draw(); })), h('label', {}, '몇 주를 가지면?', n)),
-    out, h('div', {className:'sub'}, '환급률은 현재가 기준이고, 총 배당액과 받는 사람 수에 따라 달라집니다.'));
+    h('div', {className:'form'}, h('label', {}, '계산에 쓸 배당', select(recs.map((x, i) => [i, dateText(new Date(String(x.at).slice(0, 10) + 'T00:00:00')) + ' · ' + divName(s, x)]), 0, e => { r = recs[e.target.value]; draw(); })), h('label', {}, '몇 주를 가지면?', n)),
+    out, h('div', {className:'sub'}, '⚠ 개인이 만든 계산이라 예상 금액은 틀릴 수 있습니다. 총 배당액과 받는 사람 수에 따라 달라지고, 환급률은 현재가 기준입니다.'));
 }
 // 받은 배당 모아보기
 const gotAll = () => Object.entries(store.get('got', {})).flatMap(([id, m]) => Object.values(m).map(r => ({...r, id}))).sort((a, b) => String(b.at).localeCompare(String(a.at)));
 const monthKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 const sumAmt = list => list.reduce((a, r) => a + r.amt, 0);
 let incMonth = new Date(), incSort = 'sum';
+// 일주일 총 환급률 = 최근 7일에 받은 금액 / 내 배당주 평가액. 받은 뒤 판 종목은 그때 주식 수로 넣음
+function weekRate() {
+  const list = gotAll().filter(r => inWeek(r.at) && stocks.some(s => s.id === r.id));
+  const base = stocks.reduce((a, s) => a + s.price * (Number(holdings[s.id]) || Math.max(0, ...list.filter(r => r.id === s.id).map(r => r.qty))), 0);
+  return {n:list.length, sum:sumAmt(list), base, rate:base ? sumAmt(list) / base * 100 : 0};
+}
 function incomeLink() {
-  const now = new Date(), list = gotAll().filter(r => String(r.at).startsWith(monthKey(now)));
+  const now = new Date(), list = gotAll().filter(r => String(r.at).startsWith(monthKey(now))), w = weekRate();
   return h('button', {type:'button', className:'card income', onclick:() => show('받은 배당')},
-    h('span', {}, h('span', {className:'sub'}, '💰 ' + (now.getMonth() + 1) + '월에 받은 배당'), h('b', {}, won(sumAmt(list)))), h('span', {className:'link'}, '모아보기 ›'));
+    h('span', {}, h('span', {className:'sub'}, '💰 ' + (now.getMonth() + 1) + '월에 받은 배당'), h('b', {}, won(sumAmt(list))), h('span', {className:'sub'}, '최근 7일 총 환급률 ', h('strong', {}, w.n ? pctText(w.rate) : '-'))), h('span', {className:'link'}, '모아보기 ›'));
 }
 function incomeView() {
-  const all = gotAll(), key = monthKey(incMonth), inMonth = all.filter(r => String(r.at).startsWith(key));
+  const all = gotAll(), w = weekRate(), key = monthKey(incMonth), inMonth = all.filter(r => String(r.at).startsWith(key));
   const back = btn('← 내 주식으로', () => show('내 주식'));
   if (!all.length) return [back, h('div', {className:'card empty'}, h('p', {}, '아직 입력한 금액이 없습니다. 받을 수 있는 종목의 상세 정보에서 배당 기록의 받은 금액 입력을 눌러주세요.'), btn('내 주식 보기', () => show('내 주식'), 'primary'))];
   const redraw = () => { const y = scrollY; show('받은 배당'); scrollTo(0, y); };
@@ -397,15 +429,103 @@ function incomeView() {
   }).sort((a, b) => incSort === 'rate' ? (b.rate ?? -1) - (a.rate ?? -1) : b.sum - a.sum);
   const line = (s, left, right) => h('button', {type:'button', className:'pay', disabled:!s, onclick:() => detail(s)}, left, right, s && h('i', {className:'go', ariaHidden:'true'}, '›'));
   const seg = (label, v) => { const b = btn(label, () => { incSort = v; redraw(); }, incSort === v ? 'on' : ''); b.ariaPressed = String(incSort === v); return b; };
-  return [back, h('div', {className:'calbar inc'}, named(btn('‹', () => go(-1)), '이전 달'), h('b', {}, incMonth.getFullYear() + '년 ' + (incMonth.getMonth() + 1) + '월'), named(btn('›', () => go(1)), '다음 달')),
+  return [back, h('div', {className:'card ok week'}, h('div', {className:'sub'}, '최근 7일 총 환급률'), h('div', {className:'big'}, w.n ? pctText(w.rate) : '-'),
+      h('div', {className:'sub'}, w.n ? '받은 배당 ' + won(w.sum) + ' ÷ 내 배당주 ' + won(w.base) : '최근 7일에 입력한 배당이 없습니다.')),
+    h('div', {className:'calbar inc'}, named(btn('‹', () => go(-1)), '이전 달'), h('b', {}, incMonth.getFullYear() + '년 ' + (incMonth.getMonth() + 1) + '월'), named(btn('›', () => go(1)), '다음 달')),
     h('div', {className:'stats two'}, h('div', {className:'card ok'}, h('div', {className:'sub'}, (incMonth.getMonth() + 1) + '월에 받은 배당 · ' + inMonth.length + '번'), h('div', {className:'big'}, won(sumAmt(inMonth)))),
       h('div', {className:'card'}, h('div', {className:'sub'}, '지금까지 모두 · ' + all.length + '번'), h('div', {className:'big'}, won(sumAmt(all))))),
     inMonth.length ? h('div', {className:'pays'}, inMonth.map(r => { const s = stocks.find(x => x.id === r.id);
-      return line(s, h('span', {}, h('b', {}, s?.name || r.name || '종목 ' + r.id), h('span', {className:'sub'}, logDate(r.at) + ' · ' + r.qty + '주')), h('b', {className:'amt'}, won(r.amt))); })) : h('p', {className:'sub'}, '이 달에 입력한 배당이 없습니다.'),
+      return line(s, h('span', {}, h('b', {}, s?.name || r.name || '종목 ' + r.id), h('span', {className:'divname'}, divName(s, r)), h('span', {className:'sub'}, logDate(r.at) + ' · ' + r.qty + '주')), h('b', {className:'amt'}, won(r.amt))); })) : h('p', {className:'sub'}, '이 달에 입력한 배당이 없습니다.'),
     h('div', {className:'calbar'}, h('h3', {}, '종목별 순위'), h('div', {className:'seg'}, seg('받은 금액', 'sum'), seg('환급률', 'rate'))),
     h('div', {className:'pays'}, rows.map((r, i) => line(r.s, h('span', {}, h('b', {}, (i + 1) + '. ' + r.name), h('span', {className:'sub'}, r.n + '번 · 1번에 평균 ' + won(r.sum / r.n))),
       h('span', {className:'amt'}, h('b', {}, incSort === 'rate' ? (r.rate == null ? '-' : pctText(r.rate)) : won(r.sum)), h('span', {className:'sub'}, incSort === 'rate' ? won(r.sum) : r.rate == null ? '' : '환급률 ' + pctText(r.rate)))))),
-    h('p', {className:'sub'}, '환급률은 배당 1번의 평균이고 현재가 기준입니다. 입력한 금액은 이 브라우저에만 저장됩니다.')];
+    h('p', {className:'sub'}, '환급률은 배당 1번의 평균이고 현재가 기준입니다.'), shareBox()];
+}
+// 받은 금액 공유: 동의한 사람만 보냄. unsent는 아직 못 보낸 기록이고 다음에 다시 보냄
+const Share = {
+  on: () => store.get('share', null) === 1,
+  mark(key) { if (demo || !this.on()) return; store.set('unsent', {...store.get('unsent', {}), [key]:Date.now()}); this.flush(); },
+  async flush() {
+    const keys = Object.entries(store.get('unsent', {})).slice(0, 60);
+    if (demo || !this.on() || !keys.length || this.busy) return;
+    this.busy = true;
+    try {
+      if (!await api.ranks()) return;   // 예전 Code.gs에는 보내지 않음
+      const got = store.get('got', {});
+      const items = keys.map(([k]) => { const [id, at, net] = k.split('|'), r = got[id]?.[at + '|' + net]; return {id, at, net:+net, amt:r?.amt || 0, qty:r?.qty || 0}; });
+      if (!this.on()) return;
+      await api.post({action:'report', who:store.get('who', ''), items});
+      const left = store.get('unsent', {});
+      keys.forEach(([k, t]) => { if (left[k] === t) delete left[k]; });
+      store.set('unsent', left);
+      if (Object.keys(left).length) setTimeout(() => this.flush(), 1000);
+    } catch {} finally { this.busy = false; }
+  },
+  start() {
+    if (!store.get('who', '')) store.set('who', 'u' + [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''));
+    store.set('share', 1);
+    store.set('unsent', Object.fromEntries(Object.entries(store.get('got', {})).flatMap(([id, m]) => Object.keys(m).map(k => [id + '|' + k, Date.now()]))));
+    this.flush(); toast('고맙습니다. 받은 금액을 함께 모읍니다.');
+  },
+  async stop() {
+    await api.post({action:'unreport', who:store.get('who', '')});
+    store.set('share', 0); store.set('unsent', {}); toast('공유를 끄고 보낸 금액을 지웠습니다.');
+  },
+  // 처음 저장할 때 한 번만 물어봄
+  ask(again, done) {
+    if (demo || (!again && store.get('share', null) !== null)) return;
+    const box = h('dialog', {className:'sharebox'}), end = f => { f(); box.close(); done?.(); };
+    box.setAttribute('aria-label', '받은 금액 공유');
+    box.append(h('h2', {}, '받은 금액을 함께 모을까요?'), h('p', {}, '여러 사람의 금액을 모아 환급률이 좋은 배당주를 추천합니다. 개인이 만든 프로젝트이며, 사암증권이 모으는 것이 아닙니다.'),
+      h('ul', {}, h('li', {}, '보내는 것: 종목, 배당 날짜와 총액, 받은 금액, 그때 주식 수, 사람 수를 세는 무작위 번호'), h('li', {}, '이름과 전체 보유 목록은 보내지 않습니다.'), h('li', {}, '지금까지 입력한 금액도 함께 보냅니다.'), h('li', {}, '언제든 끄고 보낸 금액을 지울 수 있습니다.')),
+      h('div', {className:'bar'}, btn('동의하고 함께 모으기', () => end(() => Share.start())), btn('이 브라우저에만 저장', () => end(() => store.set('share', 0)))));
+    box.addEventListener('close', () => box.remove());
+    document.body.append(box); box.showModal();
+  }
+};
+function shareBox() {
+  const box = h('div', {className:'card sharerow'}), draw = () => {
+    const act = Share.on() ? btn('끄고 보낸 금액 지우기', async () => { act.disabled = true; try { await Share.stop(); draw(); } catch (e) { act.disabled = false; toast('끄지 못했습니다. ' + e.message); } }) : btn('함께 모으기', () => Share.ask(true, draw));
+    box.replaceChildren(h('span', {}, h('b', {}, Share.on() ? '🤝 받은 금액을 함께 모으는 중' : '🔒 받은 금액은 이 브라우저에만 저장 중'), h('span', {className:'sub'}, '모은 금액은 환급률 추천에 쓰입니다.')), act);
+  };
+  draw(); return box;
+}
+// 환급률 추천: 여러 사람이 입력한 값의 중간값으로 종목마다 환급률이 가장 높은 주식 수를 계산
+const payAt = (rows, n) => rows.reduce((a, r) => a + (n < r.min ? 0 : r.times * Math.max(r.floor || 0, r.flat + r.per * (r.cap ? Math.min(n, r.cap) : n))), 0);
+function bestCount(rows, price) {
+  // 환급률이 꺾이는 곳은 최소 주식과 상한뿐이라 그 지점만 비교하면 됨
+  const points = [...new Set(rows.flatMap(r => [r.min, r.cap > r.min ? r.cap : r.min]))].sort((a, b) => a - b), rate = n => payAt(rows, n) / (n * price) * 100;
+  const n = points.reduce((a, b) => rate(b) > rate(a) * 1.000001 ? b : a), same = m => Math.abs(rate(m) / rate(n) - 1) < 0.00001;
+  let to = n;
+  for (const p of points) if (p > to && same(p)) to = p; else if (p > to) break;
+  return {n, to, more:to === points.at(-1) && same(to * 2), rate:rate(n), pay:payAt(rows, n), cost:n * price};
+}
+function rankRows(list, mode) {
+  const rows = list.filter(r => r.times > 0 || mode === 'once');
+  const groups = mode === 'once' ? rows.map(r => [{...r, times:1}]) : [...new Set(rows.map(r => r.id))].map(id => rows.filter(r => r.id === id));
+  return groups.map(g => ({g, s:stocks.find(s => s.id === g[0].id)})).filter(x => x.s?.price > 0).map(x => ({...x, ...bestCount(x.g, x.s.price)})).sort((a, b) => b.rate - a.rate);
+}
+let rankMode = 'week', lastRanks = null;
+const rankLink = () => h('button', {type:'button', className:'card income ranklink', onclick:() => show('추천')}, h('span', {}, h('b', {}, '🏆 환급률 추천'), h('span', {className:'sub'}, '몇 주를 사면 환급률이 가장 높은지')), h('span', {className:'link'}, '보기 ›'));
+function rankView() {
+  const out = h('div', {}, h('p', {className:'sub'}, '불러오는 중…')), seg = h('div', {className:'seg'});
+  let data = demo ? demo.ranks : lastRanks;   // 다시 그릴 때 깜빡이지 않게 지난 결과를 먼저 보여줌
+  const draw = () => {
+    seg.replaceChildren(...[['week', '일주일 환급률'], ['once', '1번 환급률']].map(([v, t]) => { const b = btn(t, () => { rankMode = v; draw(); }, rankMode === v ? 'on' : ''); b.ariaPressed = String(rankMode === v); return b; }));
+    if (!data) return;
+    const rows = rankRows(data.list, rankMode), week = rankMode === 'week';
+    out.replaceChildren(...(rows.length ? rows.map((x, i) => h('div', {className:'card rank'}, h('div', {className:'head'}, h('b', {}, (i + 1) + '. ' + x.s.name), h('span', {className:'price'}, won(x.s.price))),
+      h('div', {className:'status okline'}, h('span', {}, x.n.toLocaleString() + '주 샀을 때 가장 높음'), h('span', {}, '환급률 약 ' + pctText(x.rate))),
+      h('div', {}, '필요한 돈 ' + won(x.cost) + ' · ' + (week ? '일주일' : '1번') + ' 예상 배당 약 ' + won(x.pay)),
+      (x.more || x.to > x.n) && h('div', {className:'sub'}, x.more ? x.n.toLocaleString() + '주보다 많이 사도 환급률은 같습니다.' : x.to.toLocaleString() + '주까지는 더 사도 환급률이 같습니다.'),
+      h('div', {className:'sub'}, h('span', {className:'divname'}, x.g.map(r => r.name).join(' + ')), Math.min(...x.g.map(r => r.people)) + '명' + (x.g.length > 1 ? ' 이상' : '') + ' 입력' + (week && x.g.length < x.s.dividends.length ? ' · 등록된 배당 ' + x.s.dividends.length + '개 중 ' + x.g.length + '개만 계산' : '')),
+      h('div', {className:'bar'}, btn('상세 정보 ›', () => detail(x.s), 'more-info'))))
+      : [h('div', {className:'card empty'}, h('p', {}, '아직 ' + data.people + '명 이상 금액을 입력한 배당이 없습니다. 받은 금액이 모이면 여기에 추천이 나옵니다.'))]));
+  };
+  draw();
+  api.ranks().then(x => { if (x) { if (!demo) lastRanks = x; data = x; draw(); } else out.replaceChildren(h('p', {className:'sub'}, '추천을 준비하고 있습니다.')); })
+    .catch(e => out.replaceChildren(h('p', {className:'need'}, '⚠ ' + e.message)));
+  return [btn('← 탐색으로', () => show('탐색')), h('p', {className:'status need warnline'}, '⚠ 예상 금액은 틀릴 수 있습니다. 이용자들이 입력한 최근 30일 금액으로 계산한 개인 제작 정보이며, 사암증권 공식 정보가 아닙니다.'), seg, out, shareBox()];
 }
 // 받은 금액 입력 알림: 최근 7일 안에 배당한 내 종목 가운데 아직 답하지 않은 것
 const askSlot = h('div');
@@ -429,7 +549,7 @@ function drawAsk(force) {
         const draw = () => {
           const left = recs.filter(x => !store.get('got', {})[s.id]?.[gotKey(x)]);
           if (!left.length) { toast(recs.length ? s.name + ' 받은 금액을 저장했습니다.' : s.name + ': 지금 보유량으로 받을 수 있는 최근 배당이 없습니다.'); return done(); }
-          slot.replaceChildren(...left.map(x => h('div', {className:'askrec'}, h('b', {}, logDate(x.at) + ' · 총 ' + won(x.net)), gotForm(s, x, draw, true))));
+          slot.replaceChildren(...left.map(x => h('div', {className:'askrec'}, h('b', {className:'divname'}, divName(s, x)), h('div', {className:'sub'}, logDate(x.at) + ' · 총 ' + won(x.net)), gotForm(s, x, draw, true))));
         };
         draw();
       } catch (e) { slot.replaceChildren(h('p', {className:'need'}, '⚠ ' + e.message)); }
@@ -445,7 +565,7 @@ async function detail(s) {
   const log = h('div', {}, '배당 기록을 불러오는 중'), calc = h('div'), drawCalc = () => calc.replaceChildren(h('h3', {}, '내 배당 계산'), gotCalc(s) || '');
   calc.hidden = !rules.can(s) && !gotOf(s.id).length; drawCalc();
   inDetail = s.id;
-  if (location.hash !== '#stock-' + s.id) history.pushState(null, '', '#stock-' + s.id);
+  if (!demo && location.hash !== '#stock-' + s.id) history.pushState(null, '', '#stock-' + s.id);
   const page = h('section', {className:'panel'});
   main.replaceChildren(page);
   let info = card(s, true);
@@ -456,7 +576,7 @@ async function detail(s) {
   try {
     const list = await api.history(s.id);
     log.className = list.length ? 'card log' : '';
-    const item = x => { const el = h('div', {}, h('div', {className:'head'}, h('b', {}, won(x.net)), h('span', {}, x.count + '명'), h('span', {className:'when'}, logDate(x.at))),
+    const item = x => { const el = h('div', {}, h('b', {className:'divname'}, divName(s, x)), h('div', {className:'head'}, h('b', {}, won(x.net)), h('span', {}, x.count + '명'), h('span', {className:'when'}, logDate(x.at))),
       h('div', {}, allocName(x)),
       h('div', {className:'sub'}, ['최소 ' + Math.max(1, x.min || 0) + '주', ...rules.extras({...x, basis:x.avg ? 'avg' : '', soldMode:x.sold ? (x.since ? 'last' : 'week') : '', soldPct:x.sold})].filter(Boolean).join(' · ')),
       x.memo && h('div', {className:'memo'}, x.memo), gotForm(s, x, () => { el.replaceWith(item(x)); drawCalc(); })); return el; };
@@ -496,7 +616,7 @@ function mine() {
   };
   check();
   const stat = (label, n, cls = '') => h('div', {className:'card ' + cls}, h('div', {className:'sub'}, label), h('div', {className:'big'}, n + '개'));
-  const entry = h('details', {className:'panel', open:!owned().length}, h('summary', {}, '보유량 직접 입력'),
+  const entry = h('details', {className:'panel entry', open:!owned().length}, h('summary', {}, '보유량 직접 입력'),
     h('div', {className:'form one'}, pickS, h('label', {}, '보유량 (0이면 삭제)', qty)), h('div', {className:'bar'}, ok), preview);
   return [h('div', {className:'stats'}, stat('보유 종목', owned().length), stat('✕ 못 받음', owned().length - can, 'warn'), stat('✓ 받을 수 있음', can, 'ok')),
     incomeLink(), importBox, entry,
@@ -1007,7 +1127,7 @@ function cartView() {
   const money = h('input', {type:'number', min:0, value:budget, placeholder:'예: 1000000', oninput:e => { budget = e.target.value; store.set('budget', budget); total(); }});
   if (!items.length) return [h('div', {className:'card empty'}, h('p', {}, '담은 종목이 없습니다. 종목 카드의 🛒 담기를 눌러주세요.'), btn('탐색하러 가기', () => show('탐색'), 'primary'))];
   return [h('label', {}, '내 예산 (원)', money), sum, ...items.map(s => {
-    const line = h('div'), draw = () => line.replaceChildren(...(need(s) ? [h('div', {className:'status need'}, h('span', {}, need(s) + '주 더 필요'), h('span', {}, won(need(s) * s.price))), ...buyText(target(s))] : [h('div', {className:'status okline'}, '✓ 이미 채웠습니다')]));
+    const line = h('div', {className:'target'}), draw = () => line.replaceChildren(...(need(s) ? [h('div', {className:'status need'}, h('span', {}, need(s) + '주 더 필요'), h('span', {}, won(need(s) * s.price))), ...buyText(target(s))] : [h('div', {className:'status okline'}, '✓ 이미 채웠습니다')]));
     draw();
     return h('div', {className:'card'}, h('div', {className:'head'}, h('b', {}, s.name), h('span', {className:'price'}, won(s.price))), h('div', {className:'sub meta'}, s.sector),
       h('label', {}, '목표 배당', select(s.dividends.map(d => [divKey(s, d), d.name + (isMajor(d) ? ' · 대주주' : '') + ' · 최소 ' + d.min + '주 · ' + dayText(d)]), divKey(s, target(s)), e => { cart[s.id] = e.target.value; saveCart(); draw(); total(); })),
@@ -1016,8 +1136,8 @@ function cartView() {
 }
 const ICONS = {'내 주식':'💼', '탐색':'🔍', '달력':'📅', '장바구니':'🛒', '등록':'➕'};
 const VIEWS = {'내 주식':mine, '탐색':() => listView(() => stocks), '달력':calendar, '장바구니':cartView, '등록':register};
-const PAGES = {'받은 배당':incomeView, admin, '공지':noticeView};   // 메뉴에 없는 화면
-const SLUG = {'내 주식':'my', '탐색':'explore', '달력':'calendar', '장바구니':'cart', '등록':'register', '공지':'notice', '받은 배당':'income'};
+const PAGES = {'받은 배당':incomeView, '추천':rankView, admin, '공지':noticeView};   // 메뉴에 없는 화면
+const SLUG = {'내 주식':'my', '탐색':'explore', '달력':'calendar', '장바구니':'cart', '등록':'register', '공지':'notice', '받은 배당':'income', '추천':'ranks'};
 // 오늘의 배당: 한 줄. 모바일이거나 자리가 부족하면 오른쪽으로 흐르는 전광판
 function todayBox() {
   const w = new Date().getDay(), list = stocks.filter(s => rules.owned(s) && s.dividends.some(d => d.days.includes(w)));
@@ -1047,8 +1167,8 @@ function show(name) {
   tab = name; inDetail = null;
   if (SLUG[name]) history.replaceState(null, '', '#' + SLUG[name]);
   document.getElementById('nav').replaceChildren(...Object.keys(VIEWS).map(n => { const b = btn(n, () => show(n), n === name ? 'on' : ''); b.prepend(h('i', {className:'ico', ariaHidden:'true'}, ICONS[n])); if (n === name) b.ariaCurrent = 'page'; return b; }));
-  document.getElementById('crumb').textContent = '사암증권 배당주 매니저 > ' + (name === 'admin' ? '관리자' : name);
-  main.replaceChildren(h('section', {className:'panel' + (name === '탐색' ? ' explore' : '')}, h('h2', {}, name === 'admin' ? '관리자' : name), ...(name === '탐색' || name === '내 주식' ? [noticeSlot, todayBox() || '', (drawAsk(), askSlot)] : []), ...(VIEWS[name] || PAGES[name])()));
+  document.getElementById('crumb').textContent = '사암 배당 매니저 (개인 제작) > ' + (name === 'admin' ? '관리자' : name);
+  main.replaceChildren(h('section', {className:'panel' + (name === '탐색' ? ' explore' : '')}, h('h2', {}, name === 'admin' ? '관리자' : name), ...(name === '탐색' || name === '내 주식' ? [noticeSlot, todayBox() || '', (drawAsk(), askSlot), name === '탐색' && rankLink()].filter(Boolean) : []), ...(VIEWS[name] || PAGES[name])()));
 }
 addEventListener('keydown', e => {
   if (tour.open || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
@@ -1082,48 +1202,113 @@ setInterval(autoRefresh, 15000);
 const enter = () => api.enter().then(apply).catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) enter(); });
 document.getElementById('bell').onclick = () => show('공지');
-// 튜토리얼: 실제 화면을 넘기며 해당 부분을 밝게 보여줌. 언제든 건너뛸 수 있음
+// 튜토리얼: 큐이를 예시로 한 연습용 화면을 넘기며 설명함. 예시는 demo에만 담아 실제 저장 내용은 바뀌지 않음
+const CUI = '60812';
+function sampleCui() {
+  const d = new Date(Date.now() - 20 * 3600000); while (d.getDay() !== 3) d.setDate(d.getDate() - 1);   // 가장 가까운 지난 수요일 20시
+  const day = n => { const x = new Date(d); x.setDate(x.getDate() - n); return monthKey(x) + '-' + String(x.getDate()).padStart(2, '0') + ' 20:00:00'; };
+  const rec = (n, net, count, memo) => ({at:day(n), alloc:'pro_rata', bp:10000, net, count, memo, min:5, cap:50, hold:7, idle:3, noShort:7, noLong:0, avg:false});
+  return {stock:{id:CUI, name:'큐이', sector:'트릭컬 리바이브', price:stocks.find(s => s.id === CUI)?.price || 78600, checked:Date.now(), recent:{last:day(0), n:4},
+      dividends:[{name:'수요 배당', alloc:'pro_rata', min:5, cap:50, days:[3], hold:7, idle:3, floor:0, top:0, basis:'now', soldMode:'', soldPct:0, noShort:7, noLong:0}]},
+    history:[rec(0, 900000, 52, '이번 주도 감사합니다'), rec(7, 850000, 49, ''), rec(14, 900000, 47, '')]};
+}
+// 단계: at 화면(상세는 'detail'), el 밝게 할 곳, have 큐이 보유 수, set 준비, run 자동 시연, list 설명 [그림, 제목, 내용], tap 손가락 표시
 const TOUR = [
-  ['탐색', '', '👋 사암 배당 매니저에 오신 것을 환영합니다', '사암증권 배당주를 찾고, 내가 받을 수 있는지 확인하고, 살 계획을 세우는 곳입니다. 1분이면 다 볼 수 있어요.'],
-  ['탐색', '.panel .panel', '🔍 배당주 찾기', '종목이나 게임 이름으로 검색하세요. ㅅㅈㅋ처럼 초성만 써도 됩니다. 예산을 넣으면 그 돈으로 살 수 있는 종목만 보여줍니다.'],
-  ['탐색', '.list .card', '📋 종목 카드 읽기', '초록은 받을 수 있음, 주황은 주식이 더 필요하다는 뜻입니다. 상세 정보를 누르면 모든 조건과 지난 배당 기록이 나옵니다.'],
-  ['내 주식', 'details.import', '💼 내 주식 가져오기', '사암증권의 내 투자 화면을 모두 복사해 붙여넣으면 보유량이 한 번에 들어옵니다. 하나씩 직접 입력해도 됩니다. 보유량은 이 브라우저에만 저장됩니다.'],
-  ['내 주식', '.income', '💰 받은 배당 기록하기', '상세 정보의 배당 기록에 받은 금액을 넣으면 1주당 금액과 환급률을 계산합니다. 모아보기에서 달마다 얼마 받았는지 볼 수 있어요.'],
-  ['달력', '.cal', '📅 배당 달력', '초록색이 내 보유 종목입니다. 날짜를 누르면 그날 배당하는 종목이 모두 나옵니다.'],
-  ['장바구니', '', '🛒 살 계획 세우기', '사고 싶은 종목을 담으면 필요한 금액과 언제까지 사야 하는지 알려줍니다.'],
-  ['등록', '.form', '➕ 배당주 등록하기', '목록에 없는 배당주는 링크를 넣고 신청하세요. 최근 배당에서 조건을 자동으로 채울 수 있습니다. 이 안내는 위쪽 ? 버튼으로 다시 볼 수 있어요.']];
+  {at:'탐색', title:'👋 처음 오셨나요?', text:'배당주는 조건에 맞게 가지고 있으면 정해진 날에 돈을 나눠 주는 주식입니다. 이 사이트는 개인이 만든 프로젝트이며, 사암증권 공식 서비스가 아닙니다.',
+    list:[['🔍', '찾기', '어떤 종목이 언제, 어떤 조건으로 주는지'], ['💼', '확인하기', '내가 가진 주식으로 받을 수 있는지'], ['🛒', '계획하기', '몇 주를 언제까지 사야 하는지']], note:'지금부터 큐이로 연습합니다. 숫자는 연습용이라 실제와 다르고, 내 정보는 바뀌지 않습니다.'},
+  {at:'탐색', el:'#nav', title:'메뉴는 5개입니다', list:[['💼', '내 주식', '내가 가진 배당주'], ['🔍', '탐색', '모든 배당주 찾기'], ['📅', '달력', '날짜별 배당'], ['🛒', '장바구니', '사고 싶은 종목'], ['➕', '등록', '새 배당주 알리기']]},
+  {at:'탐색', el:'.panel input[type=search]', title:'🔍 이름으로 찾기', text:'종목이나 게임 이름을 쓰면 바로 찾아줍니다. 지금처럼 ㅋㅇ이라고 초성만 써도 큐이가 나옵니다.', run:el => typeIn(el, 'ㅋㅇ')},
+  {at:'탐색', el:'input[aria-label^="💰"]', q:'큐이', title:'💰 예산으로 찾기', text:'쓸 수 있는 돈을 넣으면 그 돈으로 배당 조건을 채울 수 있는 종목만 남습니다. 예시로 50만 원을 넣어볼게요.', run:el => typeIn(el, '500000')},
+  {at:'추천', el:'.rank', title:'🏆 환급률 추천', text:'탐색의 환급률 추천을 누르면 나오는 화면입니다. 큐이는 몇 주를 샀을 때 환급률이 가장 높은지 알려줍니다.',
+    list:[['📈', '환급률', '주식 산 돈에 비해 배당을 얼마나 받는지'], ['⚠️', '예상 금액', '여러 사람이 입력한 값으로 계산해 틀릴 수 있음']]},
+  {at:'탐색', el:'.list .card .status', q:'큐이', have:3, title:'🚦 색으로 바로 알 수 있어요', text:'큐이를 3주 가지고 있다면 2주가 모자라서 주황색으로 나옵니다.',
+    list:[['🟢', '초록', '주식 수가 충분해서 받을 수 있음'], ['🟠', '주황', '몇 주를 더 사야 하는지 표시'], ['⚪', '왼쪽 회색 띠', '아직 가지고 있지 않은 종목']]},
+  {at:'탐색', el:'.list .card .box', q:'큐이', have:3, open:true, title:'📋 배당 조건 읽기', list:[['📅', '매주 수요일', '배당을 주는 요일'], ['⚖️', '보유 비례', '주식이 많을수록 많이 받음. 1인 균등은 모두 똑같이 받음'],
+    ['🔢', '최소 5주, 상한 50주', '5주부터 받고, 50주까지만 계산함'], ['📌', '조건', '7일 이상 보유처럼 함께 지켜야 하는 것']]},
+  {at:'탐색', el:'.list .more-info', q:'큐이', have:12, tap:true, title:'상세 정보 보기', text:'이 버튼을 누르면 모든 조건과 지난 배당 기록이 나옵니다. 눌렀다고 생각하고 다음으로 가볼게요.'},
+  {at:'detail', el:'.log > div', have:12, title:'🧾 지난 배당 기록', text:'큐이가 실제로 언제, 얼마를 나눠 줬는지 보는 곳입니다.', list:[['💵', '900,000원 · 52명', '모두 90만 원을 52명이 나눠 받음'], ['✏️', '받은 금액 입력', '내가 받은 금액을 적는 곳']]},
+  {at:'detail', el:'.calc', have:12, got:true, title:'🧮 몇 주면 얼마 받을까?', text:'받은 금액을 한 번 적으면 다른 주식 수일 때 얼마를 받을지 계산합니다. 12주에서 30주로 바꿔볼게요.', run:el => typeIn(el.querySelector('input'), '30'),
+    list:[['📈', '환급률', '주식 값에 비해 배당을 얼마나 받았는지. 높을수록 좋음']]},
+  {at:'내 주식', el:'details.import', have:0, set:() => { importBox.open = true; }, title:'💼 내 주식 한 번에 가져오기', list:[['1️⃣', '사암증권의 내 투자 열기', '보유 주식이 보이는 화면'], ['2️⃣', '화면 전체 복사', 'PC는 Ctrl+A 다음 Ctrl+C, 휴대폰은 글자를 길게 눌러 전체 선택 후 복사'], ['3️⃣', '이 칸에 붙여넣고 가져오기', '보유량이 한 번에 들어옴']],
+    note:'🔒 보유량은 이 브라우저에만 저장됩니다.'},
+  {at:'내 주식', el:'details.entry', have:0, set:() => { main.querySelector('details.entry').open = true; }, title:'✍️ 직접 입력해도 됩니다', text:'종목이 적으면 이름을 찾아 고르고 몇 주인지 적은 뒤 보유량 저장을 누르세요.'},
+  {at:'내 주식', el:'.ask', have:12, ask:true, run:el => el.querySelector('.pill').click(), title:'💰 배당을 받았다면', text:'배당한 뒤 들어오면 이렇게 물어봅니다. 배당 이름을 보고 받은 금액을 적으세요. 못 받았으면 안 받음을 누르면 됩니다. 모아보기에서 일주일 총 환급률도 볼 수 있습니다.'},
+  {at:'달력', el:'.cal', have:12, title:'📅 언제 받는지 보기', text:'큐이는 매주 수요일에 배당하니 수요일마다 표시됩니다. 날짜를 누르면 그날 배당하는 종목이 모두 나옵니다.', list:[['🟢', '초록', '내가 가진 종목'], ['🔵', '파란 원', '오늘']]},
+  {at:'장바구니', el:'.target', have:3, title:'🛒 살 계획 세우기', text:'카드에서 담기를 누르면 여기에 모입니다.', list:[['🟠', '2주 더 필요', '더 사야 하는 주식과 금액'], ['⏰', '0시까지 매수', '이때까지 사야 다음 배당의 보유 기간을 채움']]},
+  {at:'등록', el:'.form.one', have:0, title:'➕ 없는 배당주 알리기', list:[['1️⃣', '이름과 링크 넣기', '사암증권 종목 화면의 주소'], ['2️⃣', '최근 배당에서 자동 채우기', '맞는 배당을 누르면 조건이 채워짐'], ['3️⃣', '등록 신청', '기록과 맞으면 바로 등록되고, 아니면 관리자가 확인']], note:'결과는 이 화면 맨 위의 내 신청 결과에서 봅니다.'},
+  {at:'탐색', el:'#help', title:'🎉 준비가 끝났습니다', text:'먼저 내 주식을 가져온 다음, 탐색에서 마음에 드는 배당주를 찾아보세요. 이 안내는 위쪽 ? 버튼으로 언제든 다시 볼 수 있습니다.'}];
 const tour = h('dialog', {id:'tour'}), spot = h('div', {id:'spot', hidden:true});
 document.body.append(spot, tour);
-let tourAt = 0, tourFrom = '탐색';
+let tourAt = 0, tourBack = null;
+const tourEl = () => { const q = TOUR[tourAt].el; return q && (q[0] === '#' ? document : main).querySelector(q); };
+// 글자를 하나씩 쳐서 보여줌
+function typeIn(el, value) {
+  const step = tourAt, quick = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const put = n => { if (!tour.open || tourAt !== step || !el.isConnected) return; el.value = value.slice(0, n); el.dispatchEvent(new Event('input')); if (n < value.length) setTimeout(put, 220, n + 1); };
+  setTimeout(put, quick ? 0 : 700, quick ? value.length : 1);
+}
 function placeSpot() {
   if (!tour.open) return;
-  const el = TOUR[tourAt][1] && main.querySelector(TOUR[tourAt][1]);
-  tour.classList.remove('top');
-  if (!el) { Object.assign(spot.style, {left:'50%', top:'50%', width:0, height:0, borderWidth:0}); return; }
-  const head = document.querySelector('header'), fixed = getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
-  scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - fixed - 16));
-  const r = el.getBoundingClientRect(), box = tour.offsetHeight + 24;
-  if (r.top + Math.min(r.height, 80) > innerHeight - box) tour.classList.add('top');
-  const end = tour.classList.contains('top') ? r.bottom : Math.min(r.bottom, innerHeight - box);
-  Object.assign(spot.style, {left:r.left - 6 + 'px', top:r.top - 6 + 'px', width:r.width + 12 + 'px', height:end - r.top + 12 + 'px', borderWidth:''});
+  const el = tourEl();
+  tour.classList.remove('top'); tour.classList.toggle('tall', !el || !main.contains(el));
+  spot.classList.toggle('none', !el);
+  if (!el) return;
+  const head = document.querySelector('header'), sticky = getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
+  scrollTo(0, main.contains(el) ? Math.max(0, el.getBoundingClientRect().top + scrollY - sticky - 20) : 0);
+  const r = el.getBoundingClientRect(), box = tour.offsetHeight + 28;
+  if (r.top + Math.min(r.height, 90) > innerHeight - box) tour.classList.add('top');
+  const up = tour.classList.contains('top'), top = up ? Math.max(r.top, Math.min(box, r.bottom - 40)) : r.top, end = up ? r.bottom : Math.min(r.bottom, innerHeight - box);
+  Object.assign(spot.style, {left:Math.max(2, r.left - 6) + 'px', top:Math.max(2, top - 6) + 'px', width:Math.min(innerWidth - 4, r.width + 12) + 'px', height:end - top + 12 + 'px'});
 }
 function tourStep(i) {
   tourAt = i;
-  const [name, , heading, body] = TOUR[i], last = i === TOUR.length - 1;
-  if (tab !== name || inDetail) show(name);
-  const next = btn(last ? '시작하기' : '다음', () => last ? tour.close() : tourStep(i + 1), 'primary');
-  tour.replaceChildren(h('div', {className:'bar'}, h('span', {className:'sub'}, (i + 1) + ' / ' + TOUR.length), h('span', {className:'grow'}), !last && btn('건너뛰기', () => tour.close(), 'skip')),
-    h('h2', {id:'tourTitle'}, heading), h('p', {}, body), h('div', {className:'bar'}, i > 0 && btn('이전', () => tourStep(i - 1)), h('span', {className:'grow'}), next));
-  placeSpot(); next.focus();
+  const s = TOUR[i], last = i === TOUR.length - 1, cui = sampleCui(), rec = cui.history[0];
+  // 이 단계의 예시 상태
+  demo = {ranks:{people:3, list:[{id:CUI, name:'수요 배당', min:5, cap:50, floor:0, people:8, per:2000, flat:0, times:1}]}, history:cui.history, skip:s.ask ? {} : {[CUI]:rec.at}, got:s.got ? {[CUI]:{[gotKey(rec)]:{...rec, name:'큐이', amt:24000, qty:12}}} : {}};
+  stocks = [cui.stock, ...tourBack.stocks.filter(x => x.id !== CUI)];
+  holdings = s.have ? {[CUI]:s.have} : {}; cart = {[CUI]:'수요 배당'}; budget = ''; month = new Date(); picked = 0; onlyMine = false; importBox.open = false; askOpen = true;
+  for (const k in filters) delete filters[k];
+  if (s.q) filters['탐색'] = {q:s.q, sector:'', tab:'', min:'', max:'', sort:'name', money:''};
+  opened.clear(); if (s.open) opened.add(CUI + ':수요 배당');
+  askSig = '';
+  if (s.at === 'detail') { tab = '탐색'; detail(cui.stock); } else show(s.at);
+  s.set?.();
+  const next = btn(last ? '시작하기' : '다음 ›', () => last ? tour.close() : tourStep(i + 1), 'primary');
+  tour.replaceChildren(h('div', {className:'tourhead'}, h('div', {className:'dots', ariaHidden:'true'}, TOUR.map((_, n) => h('i', {className:n <= i ? 'on' : ''}))), h('span', {className:'sub'}, (i + 1) + ' / ' + TOUR.length), !last && btn('건너뛰기', () => tour.close(), 'skip')),
+    h('div', {className:'tourbody'}, h('h2', {id:'tourTitle'}, s.title), s.text && h('p', {}, s.text),
+      s.list && h('ul', {}, s.list.map(([icon, name, body]) => h('li', {}, h('span', {className:'pic', ariaHidden:'true'}, icon), h('div', {}, h('b', {}, name), h('span', {}, body))))), s.note && h('p', {className:'tournote'}, s.note)),
+    h('div', {className:'bar'}, i > 0 && btn('‹ 이전', () => tourStep(i - 1)), h('span', {className:'grow'}), next));
+  spot.classList.toggle('tap', !!s.tap);
+  placeSpot(); next.focus({preventScroll:true});
+  const el = tourEl();
+  if (s.run && el) s.run(el);
 }
 function startTour() {
-  tourFrom = SLUG[tab] ? tab : '탐색'; spot.hidden = false;
+  if (tour.open) return;
+  const from = SLUG[tab] ? tab : '탐색';
+  tourBack = {from, stocks, holdings, cart, budget, month, picked, onlyMine, askOpen, filters:{...filters}, opened:[...opened], imp:importBox.open};
+  spot.hidden = false; document.documentElement.classList.add('touring');
   tour.setAttribute('aria-labelledby', 'tourTitle');
-  if (!tour.open) tour.showModal();
+  tour.showModal();
   tourStep(0);
 }
-tour.addEventListener('close', () => { spot.hidden = true; store.set('toured', 1); show(tourFrom); scrollTo(0, 0); });   // Esc도 건너뛰기
+tour.addEventListener('close', () => {   // 끝내기, 건너뛰기, Esc 모두 여기로 옴
+  const b = tourBack;
+  demo = null; ({stocks, holdings, cart, budget, month, picked, onlyMine, askOpen} = b);
+  for (const k in filters) delete filters[k];
+  Object.assign(filters, b.filters); opened.clear(); b.opened.forEach(k => opened.add(k)); importBox.open = b.imp; askSig = ''; askSlot.replaceChildren();
+  spot.hidden = true; document.documentElement.classList.remove('touring');
+  store.set('toured', 1); lastLoad = 0; show(b.from); drawNotices(); scrollTo(0, 0);
+});
+// 튜토리얼 동안 뒤 화면이 움직이지 않게 막음 (설명 상자 안에서만 움직임)
+const holdStill = e => {
+  if (!tour.open) return;
+  const body = e.target.closest?.('.tourbody');
+  if (!body || body.scrollHeight <= body.clientHeight) e.preventDefault();
+};
+addEventListener('wheel', holdStill, {passive:false}); addEventListener('touchmove', holdStill, {passive:false});
 addEventListener('resize', placeSpot);
+new ResizeObserver(placeSpot).observe(main);   // 뒤늦게 불러온 내용으로 위치가 밀려도 다시 맞춤
 document.getElementById('help').onclick = startTour;
 let taps = [];
 document.getElementById('logo').onclick = () => { taps = [...taps.filter(t => Date.now() - t < 2500), Date.now()]; if (taps.length >= 5) { taps = []; show('admin'); } };
@@ -1140,8 +1325,6 @@ api.list().then(d => {
   if (s) detail(s); else if (tab !== '등록' && tab !== 'admin' && !inDetail) show(tab);
   announce(); enter();
   if (!store.get('toured') && !s && !tour.open) startTour();   // 처음 한 번만
+  Share.flush();
 }).catch(e => { if (!stocks.length) main.textContent = '불러오지 못했습니다. API_URL과 배포 설정을 확인하세요. ' + e.message; });
 </script></body></html>
-
-</script></body></html>
-
